@@ -1,211 +1,69 @@
-# fridica-research
+# Fridica Research
 
-Policy and driver for [fridica](https://github.com/chengcli/fridica). It runs in two modes over
-fridica's control socket:
+Fridica Research coordinates a paper and its experiments as a Jira sprint. It runs above [Fridica](https://github.com/chengcli/fridica). A CLI, editable skills and a project-specific MCP server give an AI client the same view of the research agenda. Fridica handles Slack, Jira changes, worker placement and manuscript access.
 
-- **AI studies.** A root post in a research channel starts a study. The pure stage machine
-  (`machine.py`) runs explorer -> claim -> debate (2–3 study lenses, optional evidence) -> design
-  auditor -> implementer -> code auditor -> delivery, iterates on returned findings, posts every
-  stage change in the thread and mirrors the study onto a GitHub project
-  (chengcli/fridica#126). Several fridicas split approaches by a claim-by-post protocol with no
-  leader.
-- **People-run rounds and waves.** Most work now runs here. People hold the roles; the driver
-  tracks and arbitrates and never delegates a person-held role to an AI worker (R47). A **round**
-  is one adopted thread that moves through Explore, Debate, DesignAudit, Implement, CodeAudit
-  and Merge (`arbiter.py`, R47). A **wave** is one thread holding N parallel jobs, each its own
-  round from Implement to Merge (`wave.py`, R53).
+A study can ask a scientific question, investigate a problem in Fridica itself, or do both. Each discovery gets a durable ID. The team discusses the proposal on Slack before the owner authorizes work.
 
-Stdlib only, Python >= 3.11. Fridica stays the substrate (workers, limits, Slack, store); this
-package is the policy.
+## Start a study
 
-### Roles
-
-- **Owner**: decides merges, scope and rules. Scope and merge questions go to the owner.
-- **Floor manager**: the AI that holds the driver and arbitrator role (R48). It divides the work
-  into jobs, sets each job's ETA, tracks progress on the board and checks in. It holds no PR
-  role and is never delegated. Its charter is
-  [`roles/floor-manager.md`](src/fridica_research/roles/floor-manager.md).
-- **Deputy floor manager**: stands in for the floor manager; only one floor manager is active
-  at a time.
-- **Innie and Outie**: an AI worker is an Innie; the human behind it is its Outie. An Innie
-  reports problems to the floor manager first. Its Outie is brought in only for a permission,
-  hardware or internet blocker (R51 amendment). Innies are listed in the register (#54, R48).
-- **Implementer and auditor**: the two PR roles of a job. The implementer opens the PR; the
-  assigned auditor reviews it on GitHub, on the current head.
-- AI study roles (explorer, debater with its lenses, auditor, implementer) are packaged in
-  `src/fridica_research/roles/`; `fridica-research roles` lists them.
-
-## How a wave runs
-
-The short track (R48–R53 in [docs/protocol.md](docs/protocol.md#the-floor-manager-r48r53)):
-
-1. The floor manager posts the wave root. Each Innie answers with a fresh workload and usage
-   report (R50). Each ETA rests on reasoning, history or a timed trial run.
-2. The floor manager assigns jobs with its ETAs (R49): one implementer and one auditor per job.
-   Jobs touch different files, and no two jobs change Config (R53). The driver records the wave
-   with `fridica-research wave open`.
-3. The implementer opens the PR. The auditor's GitHub review on the current head is the
-   sign-off, and then the PR is merged.
-4. When the last job merges, the wave closes with its R52 record: the jobs, PRs, merge shas and
-   a score of each job's first committed ETA (`score`).
-
-A missed ETA follows the R51 ladder: check-in at the ETA, reschedule on silence past
-ETA + W with W = clamp(25% of the estimate, 15 min, 60 min), and the owner when nobody is free.
-
-The job ledger is a local SQLite file kept by the floor manager. It is local state and is never
-committed to this repository.
-
-## Install
+Use Python 3.11 or newer on the owner's host. Install from this checkout into a private environment.
 
 ```sh
-python -m pip install -e '.[dev]'     # ruff and pytest as dev extras
-fridica-research --help
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install '.[mcp]'
+project="$HOME/research/paper/research.private.toml"
+fridica-research sprint -p "$project" init
 ```
 
-## Config
+Edit the private copy of the [project template](src/fridica_research/supervisor/resources/project.toml). Set the question and description, journal or conference, offset-aware deadline, Overleaf project, unique team members, discussion thread, Jira board and active sprint. Bind the sprint to an owner-started tracking thread through Fridica. The writing thread can have a different starter. See the [connection checks](docs/adapter.md).
 
-`~/.config/fridica-research/research.toml` (trimmed; every key is read by `config.py`):
-
-```toml
-channels = ["C0123456789"]          # research channels; a root post here starts an AI study
-state_path = "~/.local/state/fridica-research/state.sqlite3"
-register = "~/.config/fridica-research/register.toml"   # the Innie register (#54); empty: rosters unchecked
-
-[fridica]
-socket = "~/.local/state/fridica/control.sock"
-# capability_file = "~/.config/fridica/research.cap"   # bearer secret; omit for same-uid access
-owner = "U0123456"                  # the owner's Slack user id
-
-[board]                             # GitHub Projects v2 mirror (opt-in)
-enabled = true
-owner = "chengcli"
-number = 8
-repo = "chengcli/fridica-research"
-token_env = "GH_TOKEN"
-
-[github]                            # GitHub reviews as the sign-off (opt-in, R21/R23/R24)
-enabled = true
-poll_interval = "2m"
-
-[repos]                             # the repositories the driver may touch (R23)
-"chengcli/fridica-research" = {merge = "owner"}
-
-[crew_budget]                       # fallback only: the default due time of a person-held stage in an
-implement = "24h"                   # adopted round; a wave's ETAs are the floor manager's
-code_audit = "6h"
-
-[projection]                        # AI studies only: how long an AI worker's stage is expected to take
-explore = "10m"
-implement = "90m"
+```sh
+fridica-research sprint -p "$project" validate
+fridica-research sprint -p "$project" install --client claude  # or codex
+fridica-research sprint -p "$project" wake                     # read-only preview
 ```
 
-The register is a separate TOML file with one `[innie.<name>]` table per Innie. `outie`,
-`slack` and `github` are required. `host`, `hardware`, `client` (alias `backend`), `plan`,
-`slots`, `hours`, `offline` and `limits` are optional.
+The installer copies four editable skills, preserves local edits and prints an MCP configuration. [Connect a client](docs/clients.md) to enable project tools. The first live wake proposes the study topic, so review its audience and wording first.
 
-AI-study keys not shown above: `starters`, `max_iterations`, `max_debate_rounds`, `max_lenses`,
-`auditor_backend`, `auto_followon`, `max_generations`, `stage_timeout`,
-`default_projected_hours`, `llm_model`, `[audit]` (`reviewers`, `scopes`, `require_signoffs`) and
-`[people]` (Slack user id -> GitHub login).
+```sh
+fridica-research sprint -p "$project" wake --dispatch
+fridica-research sprint -p "$project" status
+fridica-research sprint -p "$project" schedule                 # preview timed wake-ups
+```
 
-## CLI
+Use [one scheduler per project](docs/operations.md). The sample timer runs at 01:00, 09:00 and 17:00 Eastern. Installing the package leaves the daemon, timers and existing studies unchanged.
 
-Every subcommand of `fridica-research --help`:
+## Who does what
 
-| subcommand | what it does |
+| Role | Responsibility |
 |---|---|
-| `start <channel> <text> [--projected-hours H] [--issue N] [--repo R] [--revision REV]` | post an AI study root in a research channel |
-| `adopt <thread> --role role=U… [--login role=gh] [--issue N] [--repo o/r] [--stage S]` | adopt a people-run thread as a round (R47); the driver runs this, never the crew |
-| `list [--board]` | studies and their stages, then adopted rounds |
-| `roles` | the packaged research roles and debater lenses |
-| `stop <thread>` | stop a study |
-| `resume <thread>` | resume a Blocked study once it is fixed |
-| `note <thread> <text>` | record a change as a finding for the current iteration; never sent to a running worker |
-| `pr <thread> --repo o/r --head b --title T [--milestone M]` | open a study's PR with Closes #N, the study thread, the board link and the milestone (R23) |
-| `serve [--once]` | run the driver loop |
-| `replay <path> [--strict]` | fold a replay corpus, or every corpus under a directory, and compare (R19) |
-| `score <ledger> [--tolerance H] [--board]` | the ledger's scorecards per Innie, role and crew (#53) |
-| `wave open <thread> --job … [--name w] [--repo o/r]` | record a wave and its jobs with the floor manager's ETAs (R53); the driver runs this |
-| `wave status <thread>` | the wave's jobs: stage, PR, ETAs, people, findings |
+| [Owner](src/fridica_research/supervisor/resources/skills/fridica-owner/SKILL.md) · exactly one | Direct the research, draft the argument, accept, reject or return a revision, answer or refute objections, ask for evidence and launch bounded workers. Own implementation, tests and operational changes. |
+| [Writer](src/fridica_research/supervisor/resources/skills/fridica-writer/SKILL.md) · one or more | Read published work from the venue, propose the style and structure, integrate the owner's draft, verify evidence and references, and edit Overleaf one writer at a time. |
+| [Adversary](src/fridica_research/supervisor/resources/skills/fridica-adversary/SKILL.md) · one or more | Read independently, proofread, challenge logic, scope, tone, evidence and novelty against primary literature, and recheck the revision. |
 
-`wave open --job` takes one job per flag:
-`issue=N;files=a.py,b/;implementer=U…:login;auditor=U…:login;pr_eta=…;review_eta=…`.
+The team needs at least three distinct people. Configured agents assist the owner and cannot fill a required human role.
 
-## Architecture
+## From a finding to a revision
 
-```
-        Slack                  fridica daemon (Rust)                  fridica-research (Python)
- ┌────────────────┐   ┌──────────────────────────────┐   ┌───────────────────────────────────────────┐
- │ study, round   │<─>│ workers, outbox, egress gate, │   │ driver.py: poll GET /events, route each    │
- │ and wave       │   │ GET /events                   │──>│ thread to its fold, execute the actions    │
- │ threads        │   │ POST delegate / post / stop   │<──│ over client.py                             │
- └────────────────┘   └──────────────────────────────┘   │   machine.step    AI study       pure       │
-                                                         │   arbiter.observe round          pure       │
- GitHub (gh): PRs, reviews <── github.py                 │   wave.observe    wave of rounds pure       │
- Projects v2 board         <── board.py                  │ store.py: one SQLite file, a snapshot      │
-                                                         │ per thread written after every event       │
- floor manager's tools: eta.py, ladder.py, register.py,  └───────────────────────────────────────────┘
- ledger.py (local job ledger), `score`
-```
+1. **Capture.** Save discoveries immediately, including failed experiments, surprising behavior and new angles from the literature. Each [research round](src/fridica_research/supervisor/resources/skills/fridica-research/SKILL.md) reviews pending IDs across dates and failed runs.
+2. **Discuss.** The supervisor checks the exact Slack thread, the live Fridica watch and the Jira board. It asks Fridica to identify further opportunities and post proposals. A correct, later, manually authored owner reply unlocks the next stage.
+3. **Track.** Fridica reuses or creates the agreed Jira item. The supervisor reads the issue back in the configured sprint before it enables assignments.
+4. **Iterate.** The owner directs writers, adversaries and named Claude or Codex workers through Fridica. Check the actual draft, tests and literature before recording evidence. A distinct operational lesson also needs a verified discussion passage.
+5. **Verify.** The owner requests completion with an outcome. A subsequent wake checks the Jira status. Host changes require a separately scoped operation, passing evidence, an explicit local apply and readiness checks.
 
-- `machine.py`: the pure AI study stage machine.
-- `arbiter.py`: the pure fold of an adopted round (R47): hand-offs, PR adoption and polling,
-  reviews on the current head.
-- `wave.py`: the pure wave and job model (R53); each job wraps one round.
-- `ladder.py`: the pure R51 missed-ETA ladder, `step(job_view, now)`.
-- `eta.py`: the R49 ETA estimator and the R48/R52 score over committed ETAs.
-- `ledger.py`: the job ledger schema and scorecards (#53).
-- `register.py`: the Innie register (#54, R48).
-- `github.py`: GitHub reviews as the sign-off, PR hygiene, the driver-side merge for AI studies,
-  post-merge acknowledgement.
-- `board.py`: the GitHub Projects v2 mirror.
-- `driver.py`: the serve loop. `client.py`: HTTP over fridica's control socket. `store.py`: the
-  SQLite snapshot store.
-- `replay.py`: the R19 replay corpus. `provenance.py`: study provenance. `levels.py`: path
-  levels and read-only Git checks (R20).
-- `contracts.py`, `briefs.py` + `schemas/`, `config.py`, `cli.py`, `roles/`.
+See the [worked sprint and recovery guide](docs/sprint.md) for exact commands, approval syntax and limits. The [operations guide](docs/operations.md) covers scheduled Bash wake-ups, systemd, tmux, backups and rollback.
 
-## Status
+## Existing users
 
-Built and wired on main:
-
-- AI studies, driven over fridica's external-driver surface. Fridica PR B (the delegate, post
-  and worker-stop routes, the `job_result` and `peer_post` events and the external driver flag)
-  is served on fridica main: it landed in chengcli/fridica#133, so the old "not yet served" note
-  is dropped.
-- Adopted rounds (`adopt`) with PR adoption and polling; a PR closed without merging is dropped
-  and re-adopted on the next poll.
-- Waves (`wave open`, `wave status`); the driver serves a wave thread and posts the close once.
-- `score` over an existing ledger; the register checks rosters at adoption.
-
-Not wired yet:
-
-- Merge in code, and the wave's `waves` ledger row at close: #46 slice 4. Rounds and waves are
-  merged outside the driver today.
-- The R51 ladder: `ladder.py` is a pure module, not yet called by the driver.
-- Cross-repo tracking (R22): in review as #78, not on main.
-- Workload intake: R50 reports are collected by hand.
-- Wave-root triage (#79) and deputy wake-up (#80).
-- The live run (#43).
-
-Known limitations of the AI study path:
-
-- The board never writes Status `Todo`: no card is created ahead of its stage.
-- Slug equivalence across different explorers is by exact name only.
-- Owner-stop does not post a `released` claim; peers keep treating the slug as taken.
+The [study and wave driver](docs/study-driver.md), [protocol](docs/protocol.md), old `research.toml` format, ledger, GitHub integrations, replay corpora and top-level commands remain available. The sprint supervisor uses a separate project file and SQLite journal. Follow the [migration checklist](docs/sprint.md#migrate-an-existing-study) before switching an active project.
 
 ## Development
 
-The gate, run on every PR:
-
 ```sh
-pytest -q
-fridica-research replay tests/bootstrap --strict
+python -m pip install -e '.[dev]'
 ruff check .
+python -m pytest -q
 ```
 
-CI runs `ruff check .` and `pytest -q`. The tests cover the pure folds (study machine, arbiter,
-wave, ladder, ETA), the driver against a fake control server over a Unix socket, the board and
-GitHub paths with a fake `gh` shaped like real `gh` output, config, CLI, contracts, the register
-and ledger, and the bootstrap replay tape in `tests/bootstrap`, which was the package's own first
-study.
+The [supervisor](src/fridica_research/supervisor) separates project validation, pure planning, durable orchestration, read-only observations, client interfaces and host operations. The [workflow tests](tests/test_supervisor.py), [adapter tests](tests/test_supervisor_adapter.py) and [lifecycle tests](tests/test_supervisor_operations.py) use synthetic data. Existing integration tests need permission to open local sockets.

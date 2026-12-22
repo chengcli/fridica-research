@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fridica-research"
-version = "0.1.0.dev0"
-description = "The auto-research stage machine and driver for fridica (chengcli/fridica#126)"
+version = "0.2.0.dev0"
+description = "Supervise Jira research sprints, manuscript review and Fridica operations"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -13,7 +13,8 @@ requires-python = ">=3.11"
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.5"]
+dev = ["pytest>=8", "ruff>=0.5", "mcp>=1.26,<2"]
+mcp = ["mcp>=1.26,<2"]
 
 [project.scripts]
 fridica-research = "fridica_research.cli:main"
@@ -23,6 +24,10 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 fridica_research = ["schemas/*.json", "roles/*.md", "roles/lenses/*.md"]
+
+"fridica_research.supervisor" = [
+    "resources/*.toml", "resources/scripts/*.sh", "resources/skills/*/*.md", "resources/skills/*/assets/*.md",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

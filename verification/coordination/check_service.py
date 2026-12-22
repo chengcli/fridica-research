@@ -191,6 +191,7 @@ def check(jar, fridica_root=None):
     report["fair_extensions"] = fair_extensions(jar, model, config)
     if fridica_root is not None:
         report["rust_replay"] = check_rust(jar, fridica_root)
+        report["window_comparison"] = compare_windows(jar, model, config, report["rust_replay"])
     return report
 
 
@@ -205,11 +206,13 @@ def observation(state):
     return "<<{" + members + "}, " + json.dumps(state["cursor"]) + ">>"
 
 
-def replay_module(model, config, states):
-    if not isinstance(states, list) or len(states) != len(SCHEDULE):
+def replay_module(model, config, states, schedule=SCHEDULE):
+    if not schedule or schedule[0] != "Init" or not set(schedule[1:]) <= {"Service", "Restart", "ReenrollA"}:
+        raise ValueError("unknown service action")
+    if not isinstance(states, list) or len(states) != len(schedule):
         raise ValueError("incomplete or extra service observations")
     observations = ", ".join(map(observation, states))
-    steps = "\n".join(f"        \\/ (pc = {index} /\\ {action})" for index, action in enumerate(SCHEDULE[1:], start=1))
+    steps = "\n".join(f"        \\/ (pc = {index} /\\ {action})" for index, action in enumerate(schedule[1:], start=1))
     (end,) = re.findall(r"^={4,}$", model, re.M)
     # Every snapshot fixes both variables. There is at most one state per
     # program counter, even when a restart is a stutter in the base model.
@@ -217,7 +220,8 @@ def replay_module(model, config, states):
 Observed == <<{observations}>>
 ReplayInit == Init /\ pc = 1 /\ vars = Observed[1]
 ReplayNext ==
-    /\ pc < {len(SCHEDULE)}
+    /\ pc < {len(schedule)}
+    /\ Next
     /\
 {steps}
     /\ pc' = pc + 1
@@ -226,6 +230,91 @@ ReplayNext ==
     cfg = replace_once(config, "SPECIFICATION Spec", "INIT ReplayInit\nNEXT ReplayNext")
     cfg = replace_once(cfg, "PROPERTY EachDutyServed\n", "")
     return replace_once(model, end, replay + end), cfg
+
+
+def b_selected(state):
+    """Direct test for the two-slot ring. Score only windows with B pending."""
+    observation(state)
+    pending = state["pending"]
+    if "B" not in pending:
+        raise ValueError("B must remain pending throughout the window")
+    first = state["cursor"] if state["cursor"] in pending else pending[0]
+    return first == "B"
+
+
+def window_verdict(samples):
+    """None marks a missing snapshot, including history lost by the observer."""
+    if not samples:
+        raise ValueError("empty observation window")
+    labels = [None if s is None else b_selected(s) for s in samples]
+    if False in labels:
+        return "drop"
+    return "unknown" if None in labels else "continuous"
+
+
+def check_window(jar, model, config, states, schedule, start, expected):
+    """Compare both tests to fixed labels. Require the entire legal replay."""
+    source, cfg = replay_module(model, config, states, schedule)
+    window = states[start:start + len(expected)]
+    direct = "".join("T" if b_selected(s) else "F" for s in window)
+    if start < 0 or not expected or direct != expected:
+        raise ValueError(f"direct labels {direct} differ from {expected}")
+    labels = ", ".join("TRUE" if v == "T" else "FALSE" for v in expected)
+    invariant = rf"""BLabels == IF pc > {start} /\ pc <= {start + len(expected)}
+           THEN (ENABLED ServeB) = <<{labels}>>[pc - {start}]
+           ELSE TRUE
+"""
+    source = replace_once(source, "ReplayInit ==", invariant + "ReplayInit ==")
+    result = verify(run(jar, "DutyService", source, cfg + "\nINVARIANT BLabels\n"), None)
+    if result["distinct"] != len(states):
+        raise ValueError("incomplete eligibility replay")
+    return {"labels": direct, "verdict": window_verdict(window), "matched": result["distinct"]}
+
+
+def compare_windows(jar, model, config, captures):
+    """Finite windows only. Keep the durable-policy mismatch in rust_replay."""
+    durable = captures["durable"]["states"]
+    reset = captures["reset"]["states"]
+    reset_cfg = replace_once(config, "KeepCursor = TRUE", "KeepCursor = FALSE")
+    # After the first service through re-enrollment, before the next selection.
+    report = {
+        "durable": check_window(jar, model, config, durable, SCHEDULE, 1, "TTT"),
+        "reset": check_window(jar, model, reset_cfg, reset, SCHEDULE, 1, "TTF"),
+    }
+    # Two legal completions in the SAME reset model. Only the prefix through
+    # the first Restart is shared. Everything after it here is a model fixture.
+    x = reset[2]
+    steady = reset[:3] + [x, x, x]
+    drop = reset + [x]
+    restarts = SCHEDULE[:3] + ("Restart",) * 3
+    report["steady"] = check_window(jar, model, reset_cfg, steady, restarts, 2, "TTTT")
+    report["transient"] = check_window(jar, model, reset_cfg, drop, SCHEDULE + ("Restart",), 2, "TFTT")
+
+    # Only visible projections and their positions are available. A pair of
+    # checked completions with opposite verdicts witnesses ambiguity.
+    for name, indices in (("endpoints", (0, 3)), ("history_lost", (3,))):
+        views = [[state if i in indices else None for i, state in enumerate(trace[2:])]
+                 for trace in (steady, drop)]
+        compatible = sorted({report[case]["verdict"] for case in ("steady", "transient")})
+        if views[0] != views[1] or compatible != ["continuous", "drop"]:
+            raise ValueError("expected indistinguishable views with different full verdicts")
+        direct = window_verdict(views[0])
+        naive = window_verdict([sample for sample in views[0] if sample is not None])
+        if direct != "unknown" or naive != "continuous":
+            raise ValueError("unexpected coverage control")
+        report[name] = {"direct": direct, "compatible": compatible, "ignoring_gaps": naive}
+    # With a known complete prefix, one bit is sufficient. Keep its value
+    # through the final restart instead of replaying the prefix afterwards.
+    for name, trace in (("steady", steady), ("transient", drop)):
+        saw_drop = any(not b_selected(state) for state in trace[2:-1])
+        resumed = "drop" if saw_drop or not b_selected(trace[-1]) else "continuous"
+        if resumed != report[name]["verdict"]:
+            raise ValueError("retained summary disagrees with complete history")
+        report[name]["retained_bit"] = resumed
+
+    # A pending-only observer also misses the drop on the complete Rust trace.
+    report["pending_only"] = "continuous" if all("B" in s["pending"] for s in reset[1:4]) else "drop"
+    return report
 
 
 def check_rust(jar, fridica_root):

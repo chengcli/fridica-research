@@ -7,7 +7,10 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from check_service import HERE, cases, check, check_rust, extension_fixture, outcome, reset_fairness_cases, starvation, verify_parked
+from check_service import (
+    HERE, cases, check, check_rust, check_window, compare_windows, extension_fixture,
+    outcome, reset_fairness_cases, starvation, verify_parked, window_verdict,
+)
 
 
 RESET = r"""Error: Temporal properties were violated.
@@ -190,6 +193,54 @@ class ServiceTraceTest(unittest.TestCase):
             verify.side_effect = [{"distinct": n} for n in lengths]
             with self.assertRaises(ValueError):
                 check_rust("test.jar", self.root)
+
+    def test_snapshot_gaps_and_an_observed_drop_have_different_verdicts(self):
+        # Cursor A still selects B when A has not re-enrolled.
+        self.assertEqual(window_verdict(self.reset[1:3]), "continuous")
+        self.assertEqual(window_verdict(self.reset[1:4]), "drop")
+        self.assertEqual(window_verdict([self.first, None, self.first]), "unknown")
+        self.assertEqual(window_verdict([None, self.initial, None]), "drop")
+        self.assertEqual(window_verdict([None] * 3), "unknown")
+        for invalid in ([], self.durable[4:], [dict(self.initial, cursor="X")]):
+            with self.assertRaises(ValueError):
+                window_verdict(invalid)
+
+    @patch("check_service.run")
+    @patch("check_service.verify")
+    def test_matched_windows_check_full_paths_and_keep_rust_cases_distinct(self, verify, run):
+        model = (HERE / "DutyService.tla").read_text()
+        config = (HERE / "DutyService.cfg").read_text()
+        verify.side_effect = [{"distinct": n} for n in (5, 5, 6, 6)]
+        captures = {"durable": {"states": self.durable}, "reset": {"states": self.reset}}
+        result = compare_windows("jar", model, config, captures)
+        self.assertEqual([result[k]["labels"] for k in ("durable", "reset", "steady", "transient")],
+                         ["TTT", "TTF", "TTTT", "TFTT"])
+        for i, call in enumerate(run.call_args_list):
+            self.assertIn("(ENABLED ServeB)", call.args[2])
+            self.assertIn("INVARIANT BLabels", call.args[3])
+            self.assertIn("KeepCursor = " + ("TRUE" if i == 0 else "FALSE"), call.args[3])
+        for case in ("endpoints", "history_lost"):
+            self.assertEqual(result[case], {"direct": "unknown", "compatible": ["continuous", "drop"],
+                                            "ignoring_gaps": "continuous"})
+        self.assertEqual(result["steady"]["retained_bit"], "continuous")
+        self.assertEqual(result["transient"]["retained_bit"], "drop")
+        self.assertEqual(result["pending_only"], "continuous")
+        self.assertEqual(len(captures["reset"]["states"]), 5)
+
+    @patch("check_service.run")
+    @patch("check_service.verify")
+    def test_eligibility_rejects_incomplete_replay_and_wrong_predeclared_labels(self, verify, run):
+        model = (HERE / "DutyService.tla").read_text()
+        config = (HERE / "DutyService.cfg").read_text()
+        args = ("jar", model, config, self.durable[:2])
+        with self.assertRaisesRegex(ValueError, "direct labels"):
+            check_window(*args, ("Init", "Service"), 1, "F")
+        with self.assertRaisesRegex(ValueError, "unknown service action"):
+            check_window(*args, ("Init", "Invalid"), 1, "T")
+        run.assert_not_called()
+        verify.return_value = {"distinct": 1}
+        with self.assertRaisesRegex(ValueError, "incomplete eligibility"):
+            check_window(*args, ("Init", "Service"), 1, "T")
 
     def test_replay_is_finite_and_uses_durable_policy(self):
         from check_service import replay_module

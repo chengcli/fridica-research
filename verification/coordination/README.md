@@ -35,6 +35,13 @@ The expected counterexamples count as successful controls. A wrong violation,
 unexpected success or incomplete check fails the run. Each successful script
 prints JSON. These finite models rely on their stated fairness assumptions.
 
+### Scheduling delay with two threads
+
+Run `python3 verification/coordination/check_burst.py` to print the
+[synthetic sweep and refill comparison](burst.md). The unit tests above
+include the arrival-time controls. This experiment requires neither Java
+nor a Fridica installation.
+
 ## Include Fridica
 
 Use Git and stable Rust for the full [CI comparison](../../.github/workflows/ci.yml).
@@ -61,6 +68,10 @@ Both runs recover the cursor on reopen. The durable trace matches all five
 states. An intentional cursor reset after recovery diverges at `Restart`
 after two matches. The scheduling policy is local to the test. This comparison
 does not establish production fairness or crash recovery.
+
+The `window_comparison` section of the service report also compares direct
+selection with TLA+ enablement on the two captures and two synthetic
+continuations. See the [labels and gap controls](../../docs/transition-method.md#what-can-a-finite-observer-detect).
 
 CI records the three JSON reports and runtime revision in
 `coordination-experiments`. For another revision, record the exact commit and

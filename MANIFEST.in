@@ -2,5 +2,8 @@
 graft tests
 graft docs
 graft src/fridica_research/roles
+graft src/fridica_research/supervisor/resources
 global-exclude __pycache__ *.py[cod]
 prune tests/__pycache__
+
+include scripts/check_installed.py

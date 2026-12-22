@@ -1,4 +1,4 @@
-"""`fridica-research start | adopt | list | stop | resume | note | pr | serve | shadow-report | replay | score | wave` (argparse, stdlib only).
+"""`fridica-research sprint | start | adopt | list | stop | resume | note | pr | serve | shadow-report | replay | score | wave` (argparse, stdlib only).
 `wave` has open, status [--json], drop, add-job, bind-pr, eta and close."""
 from __future__ import annotations
 
@@ -242,9 +242,11 @@ def close_wave(w: wave.Wave, reason: str, *, now: float) -> wave.Wave:
 
 
 def parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="fridica-research", description="Drive fridica's auto-research studies over the control socket.")
+    p = argparse.ArgumentParser(prog="fridica-research", description="Supervise Jira research sprints or drive existing Fridica studies and waves.")
     p.add_argument("--config", default=None, help=f"research.toml (default {config.DEFAULT_PATH})")
     sub = p.add_subparsers(dest="cmd", required=True)
+    from .supervisor.cli import add_sprint
+    add_sprint(sub)
     s = sub.add_parser("start", help="post a study root in a research channel")
     s.add_argument("channel")
     s.add_argument("text")
@@ -375,6 +377,9 @@ def cmd_replay(args) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     args = parser().parse_args(argv)
+    if args.cmd == "sprint":
+        from .supervisor.cli import run
+        return run(args)
     if args.cmd == "replay": return cmd_replay(args)
     if args.cmd == "score": return cmd_score(args)
     if args.cmd == "shadow-report": return cmd_shadow_report(args)

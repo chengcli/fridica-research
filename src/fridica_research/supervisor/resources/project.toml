@@ -1,0 +1,44 @@
+# Copy to a private directory outside Git. Replace every sample destination and ID.
+[study]
+id = "example-study"
+topic = "Fair service after recovery"
+description = "Measure when a restarted coordinator can defer an eligible request indefinitely."
+venue = "Example Symposium on Concurrent Systems"
+kind = "conference" # or journal
+deadline = 2027-01-20T23:59:00-05:00
+overleaf = "https://www.overleaf.com/project/000000000000000000000000"
+
+[team] # Slack user IDs. One person cannot hold two roles.
+owner = "UOWNER"
+writers = ["UWRITER"]
+adversaries = ["UCRITIC"]
+
+[slack]
+discussion = "#research:1700000000.000001"
+
+[jira]
+project = "DEMO"
+board = 123
+sprint = 456
+tracker = "#research:1700000000.000002" # owner-started Fridica sprint watch
+
+[wake]
+hours = [1, 9, 17]
+timezone = "America/New_York"
+# executable = "/absolute/path/to/fridica-research"
+
+[runtime]
+jira_site = "https://example.atlassian.net"
+binary = "fridica"
+# For lifecycle controls choose one verified launcher. Omit both for research only.
+# config = "/absolute/path/to/config.toml"
+# service = "fridica.service"
+# pane = "%3"
+# staged_config = "/absolute/path/to/config.next.toml"
+
+# Optional owner-controlled worker profiles. These are not team members.
+[agents.replay]
+backend = "codex"
+machine = "local"
+workspace = "local"
+purpose = "Reproduce the agreed experiment offline and report commands, controls and results."

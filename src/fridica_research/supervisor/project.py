@@ -112,7 +112,10 @@ def load(path: Path) -> Project:
     for key, value in runtime.items():
         line(value, key, 1024)
     runtime["owner"] = team["owner"]
-    wake = section(data, "wake", "hours timezone", "executable")
+    wake = section(data, "wake", "hours timezone", "executable discussion_minutes")
+    minutes = wake.get("discussion_minutes", 30)
+    if type(minutes) is not int or not 1 <= minutes <= 1440:
+        raise ValueError("wake.discussion_minutes must be an integer from 1 to 1440")
     hours = wake["hours"]
     if (not isinstance(hours, list) or not hours or any(type(h) is not int or h not in range(24) for h in hours)
             or len(set(hours)) != len(hours)):

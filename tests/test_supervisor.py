@@ -150,7 +150,9 @@ def test_named_signals_and_private_carryover(project):
     assert not any(a["kind"] == "track" for a in state["actions"])
 
 
-def test_approval_requires_correct_owner_receipt_and_order(project):
+def test_approval_requires_correct_owner_receipt_and_order(project, monkeypatch):
+    # Invalid inputs must not short-circuit the discussion window.
+    monkeypatch.setattr(engine, "time", lambda: 1700000002)
     api = Daemon(project)
     item = api.run()["items"][0]
     key = item["id"]
@@ -394,3 +396,297 @@ def test_reconcile_writer_after_owner_withdraws(project):
                               revision="r3", reason="Stop edits"), dispatch=True, api=api)
     api.echo(decision["client_id"])
     assert api.run()["editor"] is None
+
+
+def test_unopposed_work_waits_for_delivery_and_discussion_then_tracks_once(project, monkeypatch):
+    api = Daemon(project)
+    item = api.run()["items"][0]
+    key = item["id"]
+    assert "research object " + key in api.calls[0][1]
+    assert "research agree" not in api.calls[0][1]
+    assert api.run()["items"][0]["phase"] == "proposed"
+    api.echo(item["proposal"])
+    ts = api.view["messages"][-1]["ts"]
+    monkeypatch.setattr(engine, "time", lambda: float(ts) + 1799)
+    assert api.run()["items"][0]["phase"] == "discussed"
+    monkeypatch.setattr(engine, "time", lambda: float(ts) + 1800)
+    preview = engine.wake(project, api=api)
+    assert preview["items"][0]["decision_basis"] == "undisputed"
+    assert engine.status(project)["items"][0]["phase"] == "discussed"
+    state = api.run()
+    assert state["items"][0]["phase"] == "agreed"
+    assert "decision_ts" not in state["items"][0]
+    target, text, _ = api.calls[-1]
+    assert target == project.jira["tracker"] and "owner agreed" not in text.lower()
+    assert ts in text and "objection" in text
+    assert len([a for a in api.run()["actions"] if a["kind"] == "track"]) == 1
+    api.rows.append(dict(key="DEMO-2", summary=f"[{key}] Work", status="To Do", done=False))
+    assert api.run()["items"][0]["phase"] == "active"
+    assert len([a for a in api.run()["actions"] if a["kind"] == "kickoff"]) == 1
+
+
+def test_team_discussion_then_only_unresolved_dispute_gets_ruling(project):
+    api = Daemon(project)
+    item = api.run()["items"][0]
+    key = item["id"]
+    api.echo(item["proposal"])
+    api.say(f"research object {key} Missing baseline", "U4")
+    api.say(f"research escalate {key} Too early", "U4")
+    state = api.run()
+    assert state["items"][0]["phase"] == "discussed"
+    assert set(state["items"][0]["objections"]) == {"U4"}
+    assert not any(a["kind"] in ("track", "ruling") for a in state["actions"])
+    discussion, = [a for a in state["actions"] if a["kind"] == "mediate"]
+    api.echo(discussion["client_id"])
+    api.say(f"research escalate {key} Direct check or model", "U4")
+    state = api.run()
+    ruling, = [a for a in state["actions"] if a["kind"] == "ruling"]
+    text, = [t for _, t, ref in api.calls if ref == ruling["client_id"]]
+    assert "U4" in text and "Missing baseline" in text and "Direct check or model" in text
+    assert len([a for a in api.run()["actions"] if a["kind"] == "ruling"]) == 1
+    api.say("research agree " + key, generated=True)
+    assert api.run()["items"][0]["phase"] == "discussed"
+    api.say("research agree " + key)
+    assert api.run()["items"][0]["decision_basis"] == "owner"
+    assert len([a for a in api.run()["actions"] if a["kind"] == "track"]) == 1
+
+
+def test_objection_is_scoped_and_only_its_author_can_withdraw(project):
+    api = Daemon(project)
+    engine.capture(project, "improvement", "Is it faster?", "test", "measure")
+    a, b = api.run()["items"]
+    api.echo(a["proposal"])
+    api.echo(b["proposal"])
+    key = a["id"]
+    api.say(f"research object {key} Missing control", "U2")
+    api.say(f"research object {key} Missing data", "U4", generated=True)
+    api.say(f"research resolve {key}", "U3")
+    api.say(f"research resolve {key}", "U2", generated=True)
+    api.say(f"research object {b['id']} unrelated", "UOUTSIDE")
+    first, second = api.run()["items"]
+    assert set(first["objections"]) == {"U2", "U4"}
+    assert second["phase"] == "agreed"
+    api.say(f"research resolve {key}", "U4")
+    assert set(api.run()["items"][0]["objections"]) == {"U2"}
+    api.say(f"research resolve {key}", "U2")
+    assert api.run()["items"][0]["phase"] == "agreed"
+    assert not api.run()["items"][0].get("objections")
+    assert not any(a["kind"] == "ruling" for a in api.run()["actions"])
+
+
+def test_operation_never_advances_without_verified_manual_consent(project):
+    api = Daemon(project)
+    engine.capture(project, "improvement", "Restart now?", "test", "probe", "restart")
+    item = api.run()["items"][0]
+    api.echo(item["proposal"])
+    assert "research agree" in api.calls[0][1]
+    assert api.run()["items"][0]["phase"] == "discussed"
+    assert api.run()["items"][0]["phase"] == "discussed"
+    assert not any(a["item"] == item["id"] and a["kind"] == "track" for a in api.run()["actions"])
+
+
+def test_six_previous_version_proposals_replay_without_resending(project, monkeypatch):
+    api = Daemon(project)
+    for n in range(5):
+        engine.capture(project, "research", f"Question {n}", "source", "measure")
+
+    def legacy(item):
+        key = item["id"]
+        return (f"Discuss {item['kind']} {key}. Question: {item['question']} "
+                f"Test: {item['test']} Please challenge scope, evidence and novelty. "
+                f"Owner, reply exactly “research agree {key}” or “research decline {key} REASON”. "
+                "Agreement authorizes Jira tracking and owner-led work within this scope.")
+
+    with monkeypatch.context() as ctx:
+        ctx.setattr(engine.pipeline, "proposal", legacy)
+        old = api.run()
+    with journal(project, True) as j:
+        for item in j.state["items"].values():
+            item.pop("discussion_minutes")
+            api.echo(item["proposal"])
+    before = list(api.calls)
+    preview = engine.wake(project, api=api)
+    assert len(old["items"]) == len(preview["plan"]) == 6
+    assert all(i["decision_basis"] == "undisputed" for i in preview["items"])
+    assert all("owner agreed" not in task for task in preview["plan"])
+    assert api.calls == before and all(i["phase"] == "proposed" for i in engine.status(project)["items"])
+    api.run()
+    api.run()
+    assert [target for target, _, _ in api.calls[len(before):]] == [project.jira["tracker"]] * 6
+
+
+def test_objection_defers_uncertain_track_and_keeps_same_intent(project):
+    api = Daemon(project)
+    item = api.run()["items"][0]
+    key = item["id"]
+    api.echo(item["proposal"])
+    api.fail = True
+    with pytest.raises(RuntimeError, match="lost intake"):
+        api.run()
+    original = api.calls[-1]
+    assert original[0] == project.jira["tracker"]
+    api.fail = False
+    api.say(f"research object {key} Stop", "U4")
+    api.run()
+    api.run()
+    assert api.calls.count(original) == 1
+    api.say(f"research resolve {key}", "U4")
+    api.run()
+    assert api.calls.count(original) == 2
+    api.say(f"research object {key} Another concern", "U4")
+    api.run()
+    api.say(f"research agree {key}")
+    api.run()
+    assert len([call for call in api.calls if call[0] == project.jira["tracker"]]) == 2
+
+
+def test_no_ruling_until_mediation_receipt_even_if_replies_arrive_first(project):
+    api = Daemon(project)
+    item = api.run()["items"][0]
+    key = item["id"]
+    api.echo(item["proposal"])
+    delayed = api.view["outbox"].pop()
+    api.say(f"research object {key} Short window", "U4")
+    assert api.run()["items"][0]["phase"] == "proposed"
+    api.view["outbox"].append(delayed)
+    mediation = api.run()["items"][0]["mediation"]
+    api.echo(mediation)
+    delayed = api.view["outbox"].pop()
+    api.say(f"research escalate {key} Writer wants one day, adversary wants two", "U2")
+    assert "ruling" not in api.run()["items"][0]
+    api.view["outbox"].append(delayed)
+    assert "ruling" in api.run()["items"][0]
+    api.say(f"research decline {key} Out of scope")
+    state = api.run()
+    assert state["items"][0]["phase"] == "declined"
+    assert not any(a["kind"] == "track" for a in state["actions"])
+
+
+def test_unread_team_objection_pauses_a_bound_item_before_handoff(project):
+    api = Daemon(project)
+    key = api.ready()
+    api.say(f"research object {key} Need prior work", "U3")
+    args = dict(role="writer", recipient="U2", task="Write")
+    with pytest.raises(ValueError, match="Fresh team objection"):
+        engine.command(project, key, "assign", args, dispatch=True, api=api)
+    api.run()
+    with pytest.raises(ValueError, match="Unresolved team objection"):
+        engine.command(project, key, "assign", args)
+    api.say(f"research resolve {key}", "U3")
+    api.run()
+    assert engine.command(project, key, "assign", args, dispatch=True, api=api)["state"] == "queued"
+
+
+def test_history_checkpoint_is_not_proof_of_no_objections(project, monkeypatch):
+    api = Daemon(project)
+    item = api.run()["items"][0]
+    api.echo(item["proposal"])
+    with monkeypatch.context() as ctx:
+        ctx.setattr(engine, "time", lambda: 1700000002)
+        assert api.run()["items"][0]["phase"] == "discussed"
+    api.view["messages"].clear()
+    ts = api.say("later activity")
+    engine.checkpoint(project, ts, "Recovered history separately", api)
+    assert "history" in api.run()["items"][0]["blocker"]
+    assert not any(a["kind"] == "track" for a in api.run()["actions"])
+
+
+@pytest.mark.parametrize("bad", ["0", "-1", "true", "1441", "1.5"])
+def test_invalid_discussion_window(project, bad):
+    project.path.write_text(SPEC.replace("discussion_minutes = 30", f"discussion_minutes = {bad}"))
+    with pytest.raises(ValueError, match="discussion_minutes"):
+        load(project.path)
+
+
+def test_change_to_discussion_window_cannot_shorten_a_posted_proposal(project, monkeypatch):
+    project.wake["discussion_minutes"] = 60
+    api = Daemon(project)
+    item = api.run()["items"][0]
+    api.echo(item["proposal"])
+    project.wake["discussion_minutes"] = 1
+    monkeypatch.setattr(engine, "time", lambda: 1700000300)
+    assert api.run()["items"][0]["phase"] == "discussed"
+
+
+def test_invalid_vote_cannot_hide_a_late_owner_decline(project):
+    api = Daemon(project)
+    item = api.run()["items"][0]
+    key = item["id"]
+    api.echo(item["proposal"])
+    api.say(f"research decline {key} Outside scope")
+    delayed = api.view["messages"].pop()
+    api.say(f"research agree {key}", "U2")
+    api.run()
+    api.view["messages"].insert(-1, delayed)
+    assert api.run()["items"][0]["phase"] == "declined"
+
+
+def test_withdrawal_invalidates_escalation_for_changed_positions(project):
+    api = Daemon(project)
+    item = api.run()["items"][0]
+    key = item["id"]
+    api.echo(item["proposal"])
+    api.say(f"research object {key} Short.\nNeed a control.", "U2")
+    api.say(f"research object {key} Price", "U4")
+    first = api.run()["items"][0]
+    assert set(first["objections"]) == {"U2", "U4"}
+    api.echo(first["mediation"])
+    api.say(f"research escalate {key} Length unresolved", "U2")
+    api.say(f"research resolve {key}", "U2")
+    pending = api.run()["items"][0]
+    assert pending["mediation"] != first["mediation"]
+    assert "ruling" not in pending
+    assert set(pending["objections"]) == {"U4"}
+
+
+def test_recheck_before_dispatch_catches_objection_during_board_read(project):
+    api = Daemon(project)
+    item = api.run()["items"][0]
+    key = item["id"]
+    api.echo(item["proposal"])
+    jira = api.jira
+
+    def racing_read(*args):
+        api.say(f"research object {key} Late challenge", "U2")
+        api.jira = jira
+        return jira(*args)
+
+    api.jira = racing_read
+    api.run()
+    assert api.run()["items"][0]["objections"]
+    assert not any(dest == project.jira["tracker"] for dest, _, _ in api.calls)
+
+
+def test_rejecting_during_dispute_retires_uncertain_writer_handoff(project):
+    api = Daemon(project)
+    key = api.ready()
+    api.fail = True
+    with pytest.raises(RuntimeError, match="lost intake"):
+        engine.command(project, key, "assign", dict(role="writer", recipient="U2", task="Write"), dispatch=True, api=api)
+    assignment = api.calls[-1]
+    api.fail = False
+    api.say(f"research object {key} Wait for data", "U4")
+    api.run()
+    api.fail = True
+    with pytest.raises(RuntimeError, match="lost intake"):
+        engine.command(project, key, "review", dict(decision="reject", recipient="U2", revision="R1",
+                       reason="Wait for data"), dispatch=True, api=api)
+    reject = api.calls[-1]
+    api.fail = False
+    api.run()
+    assert api.calls.count(reject) == 2
+    api.echo(reject[2])
+    assert api.run()["editor"] is None
+    api.say(f"research resolve {key}", "U4")
+    api.run()
+    assert api.calls.count(assignment) == 1
+
+
+def test_old_optional_agreement_cannot_overrule_a_new_objection(project):
+    api = Daemon(project)
+    key = api.ready()
+    api.say(f"research agree {key}")
+    api.run()
+    api.say(f"research object {key} New evidence", "U3")
+    assert api.run()["items"][0]["objections"]
+    assert api.run()["items"][0]["objections"]

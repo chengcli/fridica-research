@@ -16,7 +16,7 @@ def add_sprint(commands):
     sub = root.add_subparsers(dest="operation", required=True)
     sub.add_parser("init", help="write a project template without overwriting an existing file")
     sub.add_parser("validate", help="validate the local contract offline")
-    sub.add_parser("status", help="show private opportunities, owner decisions and Fridica receipts")
+    sub.add_parser("status", help="show private opportunities, objections, decisions and Fridica receipts")
     install = sub.add_parser("install", help="copy editable role skills and print project-bound MCP settings")
     install.add_argument("--client", choices=("claude", "codex"), required=True)
     install.add_argument("--directory", type=Path, help="override the client's skills directory")

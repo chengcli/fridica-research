@@ -33,6 +33,56 @@ jobs:
       - run: ruff check .
       - run: pytest -q
 
+  coordination:
+    name: Coordination models and Rust replay
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CARGO_PROFILE_TEST_DEBUG: '0'
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python3 -m unittest discover -s verification/coordination -p 'test_*.py'
+      - name: Read the Fridica revision
+        id: pin
+        run: |
+          revision=$(cat verification/coordination/fridica.rev)
+          [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v5
+        with:
+          repository: chengcli/fridica
+          ref: ${{ steps.pin.outputs.revision }}
+          path: fridica
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Check models, expected counterexamples and SQLite traces
+        run: |
+          test "$(git -C fridica rev-parse HEAD)" = "$(cat verification/coordination/fridica.rev)"
+          jar="$RUNNER_TEMP/tla2tools.jar"
+          curl --fail --silent --show-error --location --retry 3 \
+            https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar \
+            --output "$jar"
+          mkdir reports
+          cp verification/coordination/fridica.rev reports/
+          python3 verification/coordination/check.py "$jar" > reports/follow-up.json
+          python3 verification/coordination/check_transition.py "$jar" --fridica-root fridica > reports/transition.json
+          python3 verification/coordination/check_service.py "$jar" --fridica-root fridica > reports/service.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coordination-experiments
+          path: reports/
+          if-no-files-found: error
+
   distribution:
     name: Installed CLI and MCP
     runs-on: ubuntu-latest

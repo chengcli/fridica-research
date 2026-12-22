@@ -1,6 +1,7 @@
 # sdist contents beyond the package: the test suite with its helpers and the protocol docs.
 graft tests
 graft docs
+recursive-include verification/coordination *.md *.tla *.cfg *.py fridica.rev
 graft src/fridica_research/roles
 graft src/fridica_research/supervisor/resources
 global-exclude __pycache__ *.py[cod]

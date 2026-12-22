@@ -54,6 +54,19 @@ The team needs at least three distinct people. Configured agents assist the owne
 
 See the [worked sprint and recovery guide](docs/sprint.md) for exact commands, approval syntax and limits. The [operations guide](docs/operations.md) covers scheduled Bash wake-ups, systemd, tmux, backups and rollback.
 
+## Coordination experiments
+
+[Hard requirements and soft contracts](docs/hard-soft-requirements.md) asks
+what happens when a planner repeatedly defers an outstanding duty.
+[The transition method](docs/transition-method.md) separates advisory steps
+from decisions that change protected state. [Independent replication](docs/transaction-replication.md)
+sets out a test on a second protocol.
+
+The [reproduction guide](verification/coordination/README.md) covers the bounded
+TLA+ models, negative controls and replay against a pinned Fridica checkout.
+These are source-tree experiments. Running the sprint supervisor requires
+neither Java nor Rust.
+
 ## Existing users
 
 The [study and wave driver](docs/study-driver.md), [protocol](docs/protocol.md), old `research.toml` format, ledger, GitHub integrations, replay corpora and top-level commands remain available. The sprint supervisor uses a separate project file and SQLite journal. Follow the [migration checklist](docs/sprint.md#migrate-an-existing-study) before switching an active project.

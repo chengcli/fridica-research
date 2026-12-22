@@ -6,9 +6,9 @@ Keep this record private. Use supervisor IDs and link to the evidence. For an un
 
 **Open IDs on entry** — [include blocked questions carried across dates]
 
-| ID and source | Observation and possible contribution | Decisive comparison | Slack proposal and owner decision | Jira issue, next person and action |
+| ID and source | Observation and possible contribution | Decisive comparison | Slack proposal, objections and decision basis | Jira issue, next person and action |
 |---|---|---|---|---|
-| [ID, date, locator] | [research or improvement] | [baseline, controls, disconfirming result] | [permalinks or pending] | [link, blocker, date] |
+| [ID, date, locator] | [research or improvement] | [baseline, controls, disconfirming result] | [delivery, discussion window, unresolved objections, undisputed outcome or owner reply link] | [link, blocker, date] |
 
 ## Evidence and revision
 

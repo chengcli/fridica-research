@@ -31,29 +31,39 @@ The first live wake also proposes the study topic. Each wake records incoming ID
 
 ## 3. Confirm agreement and Jira tracking
 
-After reading the proposal in Slack, the **human owner** sends one standalone reply in the same thread. Use the real ID shown in the message.
+Under [Provision 05](https://github.com/chengcli/fridica/blob/12aba19b7ae4293eb4ed37ccd07e40512594ad5e/assets/provisions/provision05.md), ordinary research and improvements within delegated scope can proceed without a human reply. The supervisor verifies delivery and measures the discussion window from the proposal's Slack timestamp. On the first healthy live wake at or after the deadline, an item with uninterrupted discussion history and no open objections can advance to Jira. The decision basis is `undisputed`. No owner decision is implied. If the proposal has left the visible Slack history, reconcile the gap before proceeding. A cursor checkpoint alone cannot establish that nobody objected.
 
-```text
-research agree R-123456789abc
-```
+The window defaults to 30 minutes. To change it, set `discussion_minutes` to an integer from 1 to 1440 in the existing `[wake]` section of the private project file. The setting applies when a proposal is prepared and does not schedule an extra wake. For example, with the default window, a proposal delivered at 09:05 is eligible at 09:35. If the next live wake is at 17:00, it considers all intervening objections before proceeding.
 
-Or give a reason to decline.
+### Disagreement and rulings
 
-```text
-research decline R-123456789abc The same comparison is already underway.
-```
+Use one standalone reply per command in the discussion thread. Replace the example ID with the proposal's actual ID. Ordinary prose supplies context. Use an explicit objection to pause work.
+
+| Who | Example Slack reply | Effect |
+|---|---|---|
+| Owner, writer or adversary | `research object R-123456789abc The control uses a different workload.` | Pause this item and its retries. The supervisor asks the team to discuss the disagreement. Other items can continue. |
+| Original objector | `research resolve R-123456789abc` | Withdraw only your own objection. Check for other open objections. |
+| Owner, writer or adversary | `research escalate R-123456789abc The writer favors the full trace and the reviewer favors the matched subset.` | After verified delivery of the discussion request, seek one manual ruling on an unresolved disagreement. Include the options and each party's position. |
+| Human owner | `research agree R-123456789abc` | Explicitly authorize the proposal, including an operation if one was specified. |
+| Human owner | `research decline R-123456789abc The same comparison is already underway.` | Decline the proposal and give the reason. |
+
+Only the configured team participates in these decisions. A generated objection from a writer or adversary can pause work. The supervisor ignores generated replies from the owner's account. An automated reply cannot withdraw a human objection or stand in for the owner's manual decision. Discuss the evidence and seek agreement before escalating. A team member who changes their mind should withdraw their objection explicitly.
+
+The owner can intervene directly. **Every host operation requires a verified manual owner reply** after the proposal, even if nobody objects. An undisputed proposal grants no new permissions to edit the manuscript, change deployed services, merge, release or submit.
+
+### Tracking progress
 
 | Item phase | Evidence needed for the next step |
 |---|---|
 | `captured` | The next live wake prepares a scoped proposal. |
 | `proposed` | A sent Fridica outbox row and matching Slack message with the exact reference and proposal. |
-| `discussed` | A later manual owner reply. An automated reply from the owner's Slack account cannot authorize work. |
+| `discussed` | For ordinary work, a complete discussion window with no open objections, or an explicit owner decision. For a host operation, only an explicit owner decision. |
 | `agreed` | A single matching Jira issue on the configured board and sprint. Fridica is asked to find or create a task prefixed with `[R-123456789abc]`. A tagged Jira lead uses its existing issue. |
-| `active` | The owner can assign, review, test and record evidence. A change to the binding or new owner input requires reconciliation. |
+| `active` | The owner can assign, review, test and record evidence. Reconcile changes to Jira, fresh objections and new owner input before acting. |
 | `finishing` | The tracking thread receives the outcome. A subsequent board read must show the bound issue is done. |
 | `closed` or `declined` | Preserve the decision. New evidence prompts reconsideration without restoring old consent. |
 
-Run `wake --dispatch` to advance the pipeline at each checkpoint or let the timer do it. Review `status` for pending receipts. A decline of active work blocks future assignments. Reconcile any already dispatched worker or edit with Fridica. A queued external action may still execute.
+Run `wake --dispatch` to advance the pipeline at each checkpoint or let the timer do it. Review `status` for pending receipts. An open objection pauses the affected work. A decline of active work blocks future assignments. Reconcile any already dispatched worker or edit with Fridica. A queued external action may still execute.
 
 ## 4. Direct, challenge and revise
 
@@ -90,6 +100,10 @@ fridica-research sprint -p "$project" finish "$id" 'Verified the comparison in r
 ```
 
 Evidence is an owner attestation. Inspect the actual artifacts before recording `pass`, `fail` or `inconclusive`. Preserve negative research findings. Operational work requires an explicit `--operation` on the original improvement proposal and the latest tests must pass. See [lifecycle controls](operations.md). A successful lifecycle change creates a related research question for the next round. The owner still verifies the discussion passage.
+
+## Upgrade an existing sprint
+
+Preview `wake` before the first live dispatch after an upgrade. Earlier proposals keep their IDs and delivery records. Even if an older post asked the owner to reply, ordinary proposals can advance under the discussion rule once the supervisor verifies their delivery and coverage. Review outstanding objections with the team and record any holds explicitly. Refresh the [installed skills](clients.md) so team members know how to object.
 
 ## Recover an interrupted round
 

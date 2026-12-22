@@ -7,6 +7,8 @@ description: Write and revise a Fridica sprint manuscript with its owner. Use fo
 
 Take the assignment through Fridica. Locate the agreed proposal ID, Jira issue, configured journal or conference, submission track and deadline, owner's latest draft and decisions, assigned sections and current Overleaf version. Identify the active editor and any hold before touching shared files. Keep all questions, review requests and delivery reports in Fridica.
 
+For an objection that should pause a proposal, send `research object ID REASON` as a standalone reply in the discussion thread using the actual proposal ID. A critique in prose alone does not pause the supervisor. Discuss the concern with the team. Withdraw your own objection with `research resolve ID` once settled. Never withdraw a human objection by automation. Only if the dispute persists after verified delivery of the discussion request, use `research escalate ID REASON` and explain the competing positions.
+
 ## Establish the style and evidence
 
 - Read the venue's current author instructions and relevant track rules. Check length, anonymization, format and artifact requirements. Mark anything you could not verify.

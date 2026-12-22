@@ -7,6 +7,8 @@ description: Independently challenge a Fridica research manuscript as an adversa
 
 Work from the Fridica assignment, agreed proposal ID, Jira issue, venue and exact manuscript revision. Record an independent reading before consulting the writer's literature notes or other adversaries' conclusions. If a source or draft is inaccessible, request a permitted excerpt through Fridica and mark the affected judgment unresolved. Keep the shared manuscript unchanged during review.
 
+For an objection that should pause a proposal, send `research object ID REASON` as a standalone reply in the discussion thread using the actual proposal ID. A critique in prose alone does not pause the supervisor. Discuss the concern with the team. Withdraw your own objection with `research resolve ID` once settled. Never withdraw a human objection by automation. Only if the dispute persists after verified delivery of the discussion request, use `research escalate ID REASON` and explain the competing positions.
+
 ## Read as a skeptical reviewer
 
 1. After reading the abstract, write what you believe the paper promises. Read the methods, results and limitations, then state what it actually establishes. Locate any discrepancy by file, section or line. Give a counterexample or the smallest missing premise.

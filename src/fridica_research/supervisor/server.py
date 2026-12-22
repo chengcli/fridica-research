@@ -37,7 +37,7 @@ def build_server(project, allow_capture=False, allow_dispatch=False):
         @mcp.tool()
         def assign_work(item: str, role: Literal["writer", "adversary", "agent", "owner"],
                         recipient: str, task: str) -> dict[str, Any]:
-            """Dispatch a bounded owner instruction for an approved Jira-linked item."""
+            """Dispatch a bounded owner instruction for an undisputed or explicitly agreed Jira-linked item."""
             return engine.command(project, item, "assign", {"role": role, "recipient": recipient, "task": task},
                                   dispatch=True)
 

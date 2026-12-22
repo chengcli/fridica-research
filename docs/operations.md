@@ -53,7 +53,7 @@ staged_config = "/home/research/.config/fridica/config.next.toml"
 
 ### Change procedure
 
-1. Discuss the proposal in the study's Slack thread. Record agreement through the supervisor, bind the action to its Jira work and verify the owner's tests. Use only the approved action. Previewing it performs no host operation.
+1. Discuss the proposal in the study's Slack thread. Require the human owner's `research agree ID` reply for that specific operation even when nobody objects. Verify the supervisor recorded it, bind the action to its Jira work and verify the owner's tests. Use only the approved action. Previewing it performs no host operation.
 2. Stage any configuration proposal beside the original so relative paths retain their meaning. Protect both files. The supervisor checks the owner's ID, preserves owner, Slack and state bindings, and runs `fridica start --config FILE --check-ready` for each launch candidate before stopping a running daemon.
 3. A stop requires the selected live instance, a matching config fingerprint, connected Slack, no catch-up gap, pending approvals, queued or running jobs or problem posts. A read-only SQLite check blocks on pending or processing inbox work and pending or sending outbox rows. Defer changes until the workspace and manuscript editor are idle. Incoming work can race with this point-in-time check.
 4. A start requires the previous process to be gone and the native state lock to be available. The supervisor verifies the relaunched process, owner, loaded fingerprint, active mode and Slack health. Check the sprint watch, active duties and any subsequent deliveries after recovery. A successful restart alone provides no evidence that a source change was installed.

@@ -24,6 +24,8 @@ tracker = "#research:1700000000.000002" # owner-started Fridica sprint watch
 
 [wake]
 hours = [1, 9, 17]
+# Minimum time after a proposal appears in Slack before a wake can track undisputed work.
+discussion_minutes = 30
 timezone = "America/New_York"
 # executable = "/absolute/path/to/fridica-research"
 

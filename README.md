@@ -2,7 +2,7 @@
 
 Fridica Research coordinates a paper and its experiments as a Jira sprint. It runs above [Fridica](https://github.com/chengcli/fridica). A CLI, editable skills and a project-specific MCP server give an AI client the same view of the research agenda. Fridica handles Slack, Jira changes, worker placement and manuscript access.
 
-A study can ask a scientific question, investigate a problem in Fridica itself, or do both. Each discovery gets a durable ID. The team discusses the proposal on Slack before the owner authorizes work.
+A study can ask a scientific question, investigate a problem in Fridica itself, or do both. Each discovery gets a durable ID. The team discusses each proposal on Slack. Under [Fridica Provision 05](https://github.com/chengcli/fridica/blob/12aba19b7ae4293eb4ed37ccd07e40512594ad5e/assets/provisions/provision05.md), undisputed work within delegated scope proceeds without a manual ruling.
 
 ## Start a study
 
@@ -47,12 +47,12 @@ The team needs at least three distinct people. Configured agents assist the owne
 ## From a finding to a revision
 
 1. **Capture.** Save discoveries immediately, including failed experiments, surprising behavior and new angles from the literature. Each [research round](src/fridica_research/supervisor/resources/skills/fridica-research/SKILL.md) reviews pending IDs across dates and failed runs.
-2. **Discuss.** The supervisor checks the exact Slack thread, the live Fridica watch and the Jira board. It asks Fridica to identify further opportunities and post proposals. A correct, later, manually authored owner reply unlocks the next stage.
+2. **Discuss.** After verified delivery, allow 30 minutes by default for objections. The first healthy live wake at or after that deadline advances undisputed proposals with uninterrupted Slack coverage. Team members can pause an item with `research object ID REASON`. Discuss objections first and escalate only unresolved disagreements.
 3. **Track.** Fridica reuses or creates the agreed Jira item. The supervisor reads the issue back in the configured sprint before it enables assignments.
 4. **Iterate.** The owner directs writers, adversaries and named Claude or Codex workers through Fridica. Check the actual draft, tests and literature before recording evidence. A distinct operational lesson also needs a verified discussion passage.
-5. **Verify.** The owner requests completion with an outcome. A subsequent wake checks the Jira status. Host changes require a separately scoped operation, passing evidence, an explicit local apply and readiness checks.
+5. **Verify.** The owner requests completion with an outcome. A subsequent wake checks the Jira status. Host changes require explicit owner authorization for the specific operation, passing evidence, a local apply and readiness checks.
 
-See the [worked sprint and recovery guide](docs/sprint.md) for exact commands, approval syntax and limits. The [operations guide](docs/operations.md) covers scheduled Bash wake-ups, systemd, tmux, backups and rollback.
+See the [worked sprint and recovery guide](docs/sprint.md) for discussion settings, Slack commands and limits. The [operations guide](docs/operations.md) covers scheduled Bash wake-ups, systemd, tmux, backups and rollback.
 
 ## Coordination experiments
 

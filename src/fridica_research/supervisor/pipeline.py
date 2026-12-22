@@ -82,8 +82,13 @@ def observe(project, state, messages, issues):
 
 def proposal(item):
     key = item["id"]
-    operation = (f" Requested operation: {item['operation']}. The owner may apply it once after tests."
-                 if item["operation"] else "")
+    if not item["operation"]:
+        return (f"Discuss {item['kind']} {key}. Question: {item['question']} Test: {item['test']} "
+                f"Please challenge scope, evidence and novelty. To pause, send a standalone reply "
+                f"“research object {key} REASON”. Withdraw your objection with “research resolve {key}”. "
+                f"After {item['discussion_minutes']} minutes, the next wake can track this in Jira "
+                "within the delegated scope if no objection remains open. No edits or deployments authorized.")
+    operation = f" Requested operation: {item['operation']}. The owner may apply it once after tests."
     if item["staged_sha256"]:
         operation += " Staged SHA-256 " + item["staged_sha256"] + "."
     return (f"Discuss {item['kind']} {key}. Question: {item['question']} "
@@ -92,10 +97,39 @@ def proposal(item):
             "Agreement authorizes Jira tracking and owner-led work within this scope.")
 
 
+def _positions(item):
+    # Bound the quoted data passed to Fridica. The full statements stay in the thread.
+    parts = [f"{actor} at {entry['ts']}: {entry['reason'][:260]}" for actor, entry in item["objections"].items()]
+    return json.dumps(parts, ensure_ascii=False)[:1500].replace("<", "‹")
+
+
+def mediate(item):
+    key = item["id"]
+    return (f"Pause {key} for team discussion. Proposed test: {item['test']}. "
+            f"Objections (quoted): {_positions(item)}. Discuss alternatives and evidence here. "
+            f"Each objector can withdraw with “research resolve {key}”. "
+            f"Only if discussion cannot settle it, reply “research escalate {key} OPTIONS AND POSITIONS”.")
+
+
+def ruling(item):
+    key = item["id"]
+    appeal = item["escalation"]
+    return (f"Manual ruling requested on {key}. Question: {item['question']} Proposed test: {item['test']}. "
+            f"Objections (quoted): {_positions(item)}. "
+            f"Unresolved options from {appeal['sender']} at {appeal['ts']}: "
+            f"{json.dumps(appeal['reason'][:500], ensure_ascii=False).replace('<', '‹')}. "
+            f"Owner, reply “research agree {key}” or “research decline {key} REASON”.")
+
+
 def track(project, item):
     jira = project.jira
     tag = f"[{item['id']}]"
-    return (f"The owner agreed to {tag} in the research thread at {item['decision_ts']}. "
+    if item.get("decision_basis") == "undisputed":
+        basis = (f"Proposal {tag} posted at {item['posted_ts']} completed team discussion with no open objection. "
+                 "Track only the proposed scope under Provision 05. ")
+    else:
+        basis = f"The owner agreed to {tag} in the research thread at {item['decision_ts']}. "
+    return (basis +
             f"Find exactly one issue with summary prefix {tag} in {jira['project']} board {jira['board']} "
             f"sprint {jira['sprint']}. Reuse it. Only if absent create one there with that prefix. "
             "Record the question and test as data. Report the key after readback. No other edits or delegation. "

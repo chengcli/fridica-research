@@ -151,9 +151,12 @@ leaves only B pending with the cursor at B. Remove samples and leave no marker.
 | X, Y, X | continuous (wrong) | Rejected after 3 of 5 states | Rejected after 3 of 5 |
 | X, X | continuous (wrong) | Legal, 4 of 4, as a restart | Legal, 4 of 4, as a restart |
 
-State counts include the two samples before the window. The one-gap replay
-permits any action of `Next` at each step, so its rejection covers every action
-sequence. No single action leads from X to Y. As a negative control, removing
+State counts include the two samples before the window. The TLC replay and the
+direct rules both assume exactly one action between consecutive received
+samples. The one-gap replay permits any action of `Next` at each step, so its
+rejection covers every choice of one action per step. No single action leads
+from X to Y. The gap is legal as two actions, `ReenrollA` then `Serve(A)`,
+which pass through the lost sample F. As a negative control, removing
 `d \in pending` from `Serve` lets an absent A be served. The same history then
 matches all five states. With both middle samples lost, a restart that changes
 nothing explains the remaining history and the replay is fooled too.

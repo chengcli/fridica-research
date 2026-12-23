@@ -341,7 +341,7 @@ def successors(state, keep_cursor):
 
 
 def direct_replay(states, keep_cursor):
-    """Match the longest legal prefix. List every action explaining each step."""
+    """Match the longest prefix with one action per step. List every action explaining each step."""
     if not states or states[0] != F:
         raise ValueError("expected a history from the initial state")
     actions = []
@@ -361,14 +361,16 @@ def dropped_samples(jar, model, config):
         "complete": check_window(jar, model, reset_cfg, full, SCHEDULE + ("Restart",), 2, "TFTT"),
         "both_missing": check_window(jar, model, reset_cfg, both, SCHEDULE[:3] + ("Restart",), 2, "TT"),
     }
-    # Next permits any action at each step, so a short match rules out every
-    # action sequence. Without the pending guard, serving an absent A explains
-    # the gap. That control must accept the same history.
+    # The replay takes exactly one action of Next between received samples. A
+    # short match rules out every choice of one action per step. The gap is
+    # still legal as two actions, ReenrollA then Serve(A). Without the pending
+    # guard, serving an absent A explains the gap in one action. That control
+    # must accept the same history.
     unguarded = replace_once(model, "    /\\ d \\in pending\n", "")
     matched = {}
     for name, source in (("guarded", model), ("unguarded", unguarded)):
         matched[name] = verify(run(jar, "DutyService", *replay_module(source, reset_cfg, one, ("Init",) + ("Next",) * 4)), None)["distinct"]
-    # The replay reaches X and cannot take the step from X to Y.
+    # The replay reaches X and cannot go from X to Y in one action.
     if matched != {"guarded": 3, "unguarded": 5}:
         raise ValueError(f"unexpected replay with one sample missing: {matched}")
     report["one_missing"] = {"verdict": window_verdict(one[2:]), "matched": matched["guarded"], "without_pending_guard": matched["unguarded"]}

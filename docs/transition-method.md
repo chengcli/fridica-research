@@ -89,14 +89,18 @@ arbitrarily many restarts that leave the cursor unchanged.
 ### What can a finite observer detect?
 
 For the two-slot ring, does model checking detect a loss of eligibility
-that a direct check misses on the *same* observations? We fixed the windows
-and expected labels before running the comparison. Each snapshot contains
+that a direct check misses on the *same* observations? Each snapshot contains
 the pending set and cursor. B remains pending throughout each scored window.
 The direct check selects the pending cursor if possible and otherwise
-selects the first pending duty. The independent TLA+ check evaluates
-`ENABLED ServeB` in the original action definition at each scored state.
-Every replay must reach its last program counter along legal transitions.
-The labels below use T when B can run and F when it cannot.
+selects the first pending duty. The TLA+ check evaluates `ENABLED ServeB`
+in the original action definition at each scored state. The two checks are
+equivalent on this state space, so their agreement is not independent
+evidence. The model's contribution is showing that two histories consistent
+with the same limited evidence are both legal. Every replay must reach its
+last program counter along legal transitions. The labels below use T when B
+can run and F when it cannot. The verdict **drop** means that B was seen
+ineligible at least once. It does not mean that B was eligible earlier and
+then lost eligibility.
 
 | Evidence | Window | Expected | Direct | TLC |
 | --- | --- | --- | --- | --- |

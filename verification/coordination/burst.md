@@ -28,9 +28,12 @@ The ordering depends on arrival time. Varying B's receipt over every integer
 tick from 0 through 18 gives maximum waits of 12 and 3 for synchronized and
 staggered sweeps. The corresponding sums over these 19 separate trials are
 78 and 24 ticks. At tick 16 the ordering reverses. The synchronized batch has
-already drained, while the staggered sweep delays B for three ticks. Refill
-has zero wait in this grid because B always has a free slot and arrives on a
-poll tick. Additional polling has no modeled cost.
+already drained, while the staggered sweep delays B for three ticks. In this
+sweep fixture, synchronization is neither necessary nor sufficient for the
+delay: arrivals at ticks 0, 2, 10, 15 make B wait six ticks when its receipt is
+at tick 1, and synchronized arrivals cause no wait when it is at tick 0 or 16.
+Refill has zero wait in this grid because B always has a free slot and arrives
+on a poll tick. Additional polling has no modeled cost.
 
 The first two rows match total decision work for the loaded cases. The last two vary it deliberately.
 One decision can account for all currently due items. Subsequent stale wakes

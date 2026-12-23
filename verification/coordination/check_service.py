@@ -344,7 +344,11 @@ def b_selected(state):
 
 
 def window_verdict(samples):
-    """None marks a missing snapshot, including history lost by the observer."""
+    """None marks a missing snapshot, including history lost by the observer.
+
+    "drop" means B was seen ineligible at least once in the window. It does
+    not mean that B was eligible earlier and then lost eligibility.
+    """
     if not samples:
         raise ValueError("empty observation window")
     labels = [None if s is None else b_selected(s) for s in samples]

@@ -228,6 +228,25 @@ during each poll. The comparison does not establish whether that
 restriction is necessary. It gives no time bound, production fairness
 guarantee or new general recovery theorem.
 
+### Can polls keep completing while B waits forever?
+
+Yes. In the same nine cases, change only the property. If work is pending
+infinitely often, must commits occur infinitely often? This asks about
+completed service across attempts. An interrupted attempt can still be lost.
+
+| Effective cursor resets | Weak fairness alone | Finitely many interruptions | Strongly fair commit |
+| --- | --- | --- | --- |
+| None | Can stop committing | Keeps committing | Keeps committing |
+| Finitely many | Can stop committing | Keeps committing | Keeps committing |
+| Unrestricted | Can stop committing | Keeps committing | Keeps committing |
+
+All three negative witnesses repeat start, interrupt, recover. The final
+two cells of the last row distinguish the properties. The loop that commits
+A, resets the cursor and re-enrolls A forever satisfies the global obligation
+while starving B. There are two properties on each of nine configurations,
+not eighteen independent experiments. The [service checker](../verification/coordination/check_service.py)
+reports them separately as `polls` and `poll_commits`.
+
 ### Can every finite prefix continue fairly?
 
 The 22 December service check explores `Init` and `Next` without fairness

@@ -250,9 +250,14 @@ def poll_cycle(out, resets, progress):
     return dict(prefix=actions[:start], cycle=cycle)
 
 
+def completion_case(cfg, progress):
+    # Ask a separate question on exactly the same executions.
+    return replace_once(cfg, "PROPERTY Served", "PROPERTY Completions"), progress == "weak"
+
+
 def check_polls(jar):
     model = (HERE / "Poll.tla").read_text()
-    reports = {}
+    reports, commits = {}, {}
     for resets, progress, cfg, fail in poll_cases():
         name = f"{resets}_resets_{progress}"
         result = run(jar, "Poll", model, cfg)
@@ -260,7 +265,19 @@ def check_polls(jar):
         if fail:
             report.update(violation="Served", **poll_cycle(result.stdout, resets, progress))
         reports[name] = report
-    return reports
+
+        commit_cfg, fail = completion_case(cfg, progress)
+        result = run(jar, "Poll", model, commit_cfg)
+        commit = temporal_result(result, name + "_commits", fail)
+        if fail:
+            # Require the common witness with B still pending. A cycle
+            # repeatedly serving A would refute Served but not Completions.
+            witness = poll_cycle(result.stdout, resets, progress)
+            if "Commit" in witness["cycle"]:
+                raise ValueError("expected a poll cycle without any commit")
+            commit.update(violation="Completions", **witness)
+        commits[name] = commit
+    return reports, commits
 
 
 def check(jar, fridica_root=None):
@@ -271,7 +288,7 @@ def check(jar, fridica_root=None):
     report["reset_fairness"] = {name: outcome(run(jar, "DutyService", source, cfg), name, fail) for name, source, cfg, fail in reset_fairness_cases(model, config)}
     report["eligibility"] = eligibility(jar, model, config)
     report["fair_extensions"] = fair_extensions(jar, model, config)
-    report["polls"] = check_polls(jar)
+    report["polls"], report["poll_commits"] = check_polls(jar)
     report["dropped_samples"] = dropped_samples(jar, model, config)
     if fridica_root is not None:
         report["rust_replay"] = check_rust(jar, fridica_root)

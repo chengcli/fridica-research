@@ -1,8 +1,10 @@
 """Check the policy matrix and reject incomplete or unrelated counterexamples."""
 
+import subprocess
 import unittest
+from unittest.mock import patch
 
-from check_service import poll_cases, poll_cycle
+from check_service import check_polls, completion_case, poll_cases, poll_cycle
 
 LOOP = r"""State 1: <Initial predicate>
 /\ pending = {"A", "B"}
@@ -61,3 +63,21 @@ class PollTest(unittest.TestCase):
             poll_cycle(RESET_LOOP, "finite", "weak")
         with self.assertRaisesRegex(ValueError, "infinitely many interruptions"):
             poll_cycle(LOOP, "none", "finite_interruptions")
+
+    def test_global_commit_changes_only_the_goal(self):
+        failures = []
+        for resets, progress, cfg, _ in poll_cases():
+            changed, fail = completion_case(cfg, progress)
+            self.assertEqual(changed.replace("PROPERTY Completions", "PROPERTY Served"), cfg)
+            self.assertIn("PROPERTY Completions", changed)
+            if fail:
+                failures.append((resets, progress))
+        self.assertEqual(failures, [(r, "weak") for r in ("none", "finite", "unrestricted")])
+
+    @patch("check_service.poll_cases", return_value=[("unrestricted", "weak", "PROPERTY Served", True)])
+    @patch("check_service.temporal_result", return_value={})
+    @patch("check_service.run", return_value=subprocess.CompletedProcess([], 13, RESET_LOOP))
+    def test_committing_a_only_refutes_duty_progress(self, run, temporal, cases):
+        with self.assertRaisesRegex(ValueError, "without any commit"):
+            check_polls(None)
+        self.assertEqual(run.call_count, 2)

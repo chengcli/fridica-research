@@ -35,6 +35,8 @@ The `polls` section of the service report checks [nine interruptible poll
 cases](../../docs/transition-method.md#can-fair-attempts-replace-fair-service).
 The [poll model](Poll.tla) separates interruption from cursor reset. The
 driver expects four progress checks and five starvation counterexamples.
+On those same nine configurations, `poll_commits` checks whether recurring
+work entails recurring commits (six passes and three interruption cycles).
 
 The `dropped_samples` section of the service report removes samples from one
 synthetic window without marking the gap. See the

@@ -1,6 +1,7 @@
 """Fixed schedules and negative controls for the synthetic two-thread comparison."""
 
 import unittest
+from unittest import mock
 
 from check_burst import ARRIVALS, DUTIES, check, simulate
 
@@ -49,6 +50,26 @@ class BurstTest(unittest.TestCase):
         row = simulate((0, 2, 10, 15), group=True)
         self.assertEqual(row["report"]["selected"], 7)
         self.assertEqual(row["wake_batches"][:2], [["obsolete-1"], ["obsolete-2"]])
+
+    def test_actor_yields_after_64_turns(self):
+        # Four wakes cannot reach the cap. Give A 65, all at tick zero. Each
+        # turn costs three ticks, so the first sweep ends at 64 * 3 + 1 = 193.
+        # The last wake must wait for the next sweep, which also admits B.
+        duties = tuple(f"duty-{i}" for i in range(65))
+        with mock.patch("check_burst.DUTIES", duties):
+            row = simulate((0,) * 65)
+        self.assertEqual(row["report"]["selected"], 193)
+        self.assertEqual(row["wake_batches"], [[d] for d in duties])
+
+    def test_sweep_waits_for_the_report_actor(self):
+        # B runs alone from tick 0 to 3. A's wakes arrive meanwhile, so the
+        # sweep must hold them until tick 4 and one grouped decision covers all.
+        row = simulate((1, 2, 3, 4), group=True, receipt=0)
+        self.assertEqual(row["wake_batches"], [list(DUTIES)])
+        self.assertEqual(row["decision_calls"], 2)
+        # Independent slots let A start at tick 1, before the others arrive.
+        row = simulate((1, 2, 3, 4), group=True, receipt=0, refill=True)
+        self.assertEqual(row["wake_batches"], [list(DUTIES[:1]), list(DUTIES[1:])])
 
     def test_wait_depends_on_report_arrival(self):
         # Cover tick zero through completion of the final staggered decision.

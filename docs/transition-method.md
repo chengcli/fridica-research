@@ -138,6 +138,34 @@ with the [pinned Rust replay](../verification/coordination/README.md#include-fri
 The [two-thread scheduling experiment](../verification/coordination/burst.md)
 measures a different interval, from becoming eligible to first selection.
 
+### What if a sample is lost without a marker?
+
+The direct check above returns **unknown** only because it knows which
+positions are missing. Take the synthetic transient window X, F, Y, X.
+F is re-enrollment, where B cannot run. Y follows the service of A and
+leaves only B pending with the cursor at B. Remove samples and leave no marker.
+
+| Samples received | Direct labels | TLC replay | Direct transition rules |
+| --- | --- | --- | --- |
+| X, F, Y, X | drop | Legal, 6 of 6 states | Legal, 6 of 6 |
+| X, Y, X | continuous (wrong) | Rejected after 3 of 5 states | Rejected after 3 of 5 |
+| X, X | continuous (wrong) | Legal, 4 of 4, as a restart | Legal, 4 of 4, as a restart |
+
+State counts include the two samples before the window. The one-gap replay
+permits any action of `Next` at each step, so its rejection covers every action
+sequence. No single action leads from X to Y. As a negative control, removing
+`d \in pending` from `Serve` lets an absent A be served. The same history then
+matches all five states. With both middle samples lost, a restart that changes
+nothing explains the remaining history and the replay is fooled too.
+
+The last column applies the same transition rules in a short Python function
+without TLC. It gives the same answers in all three cases. The benefit comes
+from checking the steps between samples. This is not evidence that a
+model checker is required. These are finite windows of a two-duty model and
+say nothing about detection in a running Fridica service. The
+[service checker](../verification/coordination/check_service.py) reports
+this comparison as `dropped_samples`.
+
 ### Which claims remain open?
 
 [ContrAgent, p. 6](https://arxiv.org/pdf/2609.18128#page=6) distinguishes a

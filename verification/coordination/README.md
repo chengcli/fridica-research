@@ -31,6 +31,10 @@ python3 verification/coordination/check_service.py "$jar"
 | [Advisory steps](check_transition.py) | An injected proposal that changes the generation passes the original checks and fails the generated action property. Dropping sweep fairness exposes an unresolved cycle. |
 | [DutyService](DutyService.tla) · [service checks](check_service.py) | Compare policy choices, repeated cursor resets, intermittent eligibility and fair continuations. The negative controls include a duty that cannot be served. |
 
+The `dropped_samples` section of the service report removes samples from one
+synthetic window without marking the gap. See the
+[dropped-sample control](../../docs/transition-method.md#what-if-a-sample-is-lost-without-a-marker).
+
 The expected counterexamples count as successful controls. A wrong violation,
 unexpected success or incomplete check fails the run. Each successful script
 prints JSON. These finite models rely on their stated fairness assumptions.

@@ -193,8 +193,39 @@ assume a fair history with finitely many failures per process in each
 super-passage. These are different scopes for failure bounds. In our
 case a poll can be interrupted without changing the cursor. Bounding
 cursor changes alone leaves the number of interrupted attempts unrestricted.
-A future comparison should distinguish selection, interruption and committed
-service before interpreting fairness of the atomic model.
+The following comparison separates those events.
+
+### Can fair attempts replace fair service?
+
+[Poll](../verification/coordination/Poll.tla) splits one service into
+a start and a commit. A single poller holds the pending set and cursor
+fixed while busy. An interruption discards that attempt. Recovery returns
+the poller to idle without moving the cursor. Only while idle can A
+re-enroll or a separate reset move the cursor from B to A. Both duties
+start pending. We check whether B eventually leaves the pending set.
+
+Every case assumes weak fairness of start, recovery and commit. The
+columns add independent restrictions on interruptions or commits.
+
+| Effective cursor resets | No extra premise | Finitely many interruptions | Strongly fair commit |
+| --- | --- | --- | --- |
+| None | B can starve | B served | B served |
+| Finitely many | B can starve | B served | B served |
+| Unrestricted | B can starve | B can starve | B can starve |
+
+With zero resets, repeat start, interrupt, recover. Commit is enabled
+in every busy state but never continuously. Every recovery finishes.
+With unrestricted resets, repeat start, commit A, reset, re-enroll A.
+Even strong fairness of the **global** commit is satisfied in that loop.
+
+After the last effective reset, if B remains pending, weak fairness
+forces a return from each down state and a start from idle. With finitely
+many interruptions, eventually a busy poll must commit. Alternatively,
+strong fairness forces commits if busy states recur infinitely often.
+In either case at most one other commit can precede B on this ring.
+These are sufficient premises for this model. The result depends on
+freezing selection during a poll. It gives no time bound, production
+fairness guarantee or new general recovery theorem.
 
 ### Can every finite prefix continue fairly?
 

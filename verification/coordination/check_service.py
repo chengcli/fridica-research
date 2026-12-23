@@ -53,7 +53,7 @@ def starvation(out, reset):
     return dict(prefix=steps[:start], cycle=cycle)
 
 
-def outcome(result, name, fail):
+def temporal_result(result, name, fail):
     out = result.stdout
     if "Finished checking temporal properties" not in out:
         raise ValueError(f"{name}: incomplete temporal check\n{out}")
@@ -70,7 +70,14 @@ def outcome(result, name, fail):
     generated, distinct = map(int, stats[0])
     if not 0 < distinct <= generated:
         raise ValueError("invalid exploration counts")
-    return dict(generated=generated, distinct=distinct, queued=0, violation="EachDutyServed", **starvation(out, name in ("reset_cursor", "reset_per_duty")))
+    return dict(generated=generated, distinct=distinct, queued=0)
+
+
+def outcome(result, name, fail):
+    report = temporal_result(result, name, fail)
+    if fail:
+        report.update(violation="EachDutyServed", **starvation(result.stdout, name in ("reset_cursor", "reset_per_duty")))
+    return report
 
 
 def reset_fairness_cases(model, config):
@@ -181,6 +188,74 @@ def fair_extensions(jar, model, config):
     return results
 
 
+def poll_cases():
+    for resets in ("none", "finite", "unrestricted"):
+        for progress in ("weak", "finite_interruptions", "strong_commit"):
+            flags = {
+                "AllowReset": resets != "none",
+                "FiniteReset": resets == "finite",
+                "FiniteInterrupt": progress == "finite_interruptions",
+                "StrongCommit": progress == "strong_commit",
+            }
+            cfg = "SPECIFICATION Spec\nPROPERTY Served\nCHECK_DEADLOCK FALSE\nCONSTANTS\n"
+            cfg += "".join(f"{key} = {str(value).upper()}\n" for key, value in flags.items())
+            yield resets, progress, cfg, resets == "unrestricted" or progress == "weak"
+
+
+def poll_cycle(out, resets, progress):
+    """Check the closing edge too. B must be pending in every state."""
+    states = re.findall(r'^State (\d+): <(\w+).*?>\n/\\ pending = \{(?:"A", )?"B"\}$', out, re.M)
+    (back,) = re.findall(r"^Back to state (\d+): <(\w+)", out, re.M)
+    start = int(back[0]) - 1
+    if not 0 <= start < len(states) or states[0][1] != "Initial" or [int(i) for i, _ in states] != list(range(1, out.count("State ") + 1)):
+        raise ValueError("incomplete poll trace or B served")
+    actions = [action for _, action in states[1:]] + [back[1]]
+    cycle = actions[start:]
+    # Replay the prefix and closing edge with B always pending. Committing
+    # when A is absent or the cursor points at B would have served B.
+    state = ("idle", True, "A")
+    visited = [state]
+    for action in actions:
+        phase, pending_a, cursor = state
+        if action == "Start" and phase == "idle":
+            state = ("busy", pending_a, cursor)
+        elif action == "Interrupt" and phase == "busy":
+            state = ("down", pending_a, cursor)
+        elif action == "Recover" and phase == "down":
+            state = ("idle", pending_a, cursor)
+        elif action == "Reset" and resets != "none" and phase == "idle" and cursor == "B":
+            state = ("idle", pending_a, "A")
+        elif action == "Enroll" and phase == "idle" and not pending_a:
+            state = ("idle", True, cursor)
+        elif action == "Commit" and state == ("busy", True, "A"):
+            state = ("idle", False, "B")
+        else:
+            raise ValueError("unexpected poll action")
+        visited.append(state)
+    if state != visited[start] or "Start" not in cycle:
+        raise ValueError("poll cycle did not close or made no attempt")
+    if "Reset" in cycle and resets != "unrestricted":
+        raise ValueError("infinitely many resets")
+    if progress == "finite_interruptions" and "Interrupt" in cycle:
+        raise ValueError("infinitely many interruptions")
+    if progress == "strong_commit" and "Commit" not in cycle:
+        raise ValueError("unfair commit")
+    return dict(prefix=actions[:start], cycle=cycle)
+
+
+def check_polls(jar):
+    model = (HERE / "Poll.tla").read_text()
+    reports = {}
+    for resets, progress, cfg, fail in poll_cases():
+        name = f"{resets}_resets_{progress}"
+        result = run(jar, "Poll", model, cfg)
+        report = temporal_result(result, name, fail)
+        if fail:
+            report.update(violation="Served", **poll_cycle(result.stdout, resets, progress))
+        reports[name] = report
+    return reports
+
+
 def check(jar, fridica_root=None):
     jar = pinned_jar(jar)
     model = (HERE / "DutyService.tla").read_text()
@@ -189,6 +264,7 @@ def check(jar, fridica_root=None):
     report["reset_fairness"] = {name: outcome(run(jar, "DutyService", source, cfg), name, fail) for name, source, cfg, fail in reset_fairness_cases(model, config)}
     report["eligibility"] = eligibility(jar, model, config)
     report["fair_extensions"] = fair_extensions(jar, model, config)
+    report["polls"] = check_polls(jar)
     report["dropped_samples"] = dropped_samples(jar, model, config)
     if fridica_root is not None:
         report["rust_replay"] = check_rust(jar, fridica_root)

@@ -170,15 +170,55 @@ def test_approval_requires_correct_owner_receipt_and_order(project, monkeypatch)
     assert api.run()["items"][0]["phase"] == "declined"
 
 
-def test_delayed_receipt_reconciles_earlier_owner_input(project):
+@pytest.mark.parametrize("elapsed", [1799, 1800])
+@pytest.mark.parametrize("reply", ["manual", "automated", "peer", "early", "absent"])
+def test_delayed_receipt_reconciles_earlier_owner_input(project, monkeypatch, elapsed, reply):
+    api = Daemon(project)
+    item = api.run()["items"][0]
+    command = "research agree " + item["id"]
+    if reply == "early":
+        api.say(command)
+    api.echo(item["proposal"])
+    delayed = api.view["outbox"].pop()
+    if reply in ("manual", "automated", "peer"):
+        api.say(command, sender="U2" if reply == "peer" else "U1", generated=reply == "automated")
+    cursor = api.view["messages"][-1]["ts"]
+    monkeypatch.setattr(engine, "time", lambda: float(delayed["sent_ts"]) + elapsed)
+    before = api.run()
+    assert before["cursor"] == cursor
+    assert before["items"][0]["phase"] == "proposed"
+    assert not any(a["kind"] == "track" for a in before["actions"])
+    api.view["outbox"].append(delayed)
+
+    # At expiry the phase alone cannot distinguish a manual decision from silence.
+    basis = "owner" if reply == "manual" else "undisputed" if elapsed == 1800 else None
+    for _ in range(2):
+        state = api.run()
+        result = state["items"][0]
+        assert result["phase"] == ("agreed" if basis else "discussed")
+        assert result.get("decision_basis") == basis
+        assert result.get("decision_ts") == (cursor if reply == "manual" else None)
+        assert sum(a["kind"] == "track" for a in state["actions"]) == int(bool(basis))
+    assert sum(target == project.jira["tracker"] for target, _, _ in api.calls) == int(bool(basis))
+
+
+def test_delayed_receipt_needs_proposal_echo_even_with_reply_and_cursor(project, monkeypatch):
     api = Daemon(project)
     item = api.run()["items"][0]
     api.echo(item["proposal"])
     delayed = api.view["outbox"].pop()
-    api.say("research agree " + item["id"])
-    assert api.run()["items"][0]["phase"] == "proposed"
+    reply = api.say("research agree " + item["id"])
+    monkeypatch.setattr(engine, "time", lambda: float(delayed["sent_ts"]) + 1799)
+    assert api.run()["cursor"] == reply
+    history = api.view["messages"]
+    api.view["messages"] = history[-1:]
     api.view["outbox"].append(delayed)
-    assert api.run()["items"][0]["phase"] == "agreed"
+    assert api.run()["items"][0]["phase"] == "proposed"
+    assert not any(target == project.jira["tracker"] for target, _, _ in api.calls)
+    api.view["messages"] = history[-2:]
+    result = api.run()["items"][0]
+    assert result["decision_basis"] == "owner"
+    assert result["decision_ts"] == reply
     assert sum(a["kind"] == "track" for a in api.run()["actions"]) == 1
 
 

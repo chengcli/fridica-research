@@ -23,5 +23,7 @@ Spec == Init /\ [][Next]_v /\ WF_v(Start) /\ WF_v(Recover) /\ WF_v(Commit)
         /\ (FiniteReset => <>[][~Reset]_v)
         /\ (FiniteInterrupt => <>[][~Interrupt]_v)
         /\ (StrongCommit => SF_v(Commit))
+\* Recurrent work requires recurrent commits, possibly for A alone.
+Completions == ([]<>(pending # {}) => []<><<Commit>>_v)
 Served == <>("B" \notin pending)
 =======================================================================

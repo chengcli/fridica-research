@@ -86,6 +86,85 @@ scheduler implementation nor fairness of a deployed service. A different
 sufficient condition, finitely many cursor-changing resets, permits
 arbitrarily many restarts that leave the cursor unchanged.
 
+### What can a finite observer detect?
+
+For the two-slot ring, does model checking detect a loss of eligibility
+that a direct check misses on the *same* observations? We fixed the windows
+and expected labels before running the comparison. Each snapshot contains
+the pending set and cursor. B remains pending throughout each scored window.
+The direct check selects the pending cursor if possible and otherwise
+selects the first pending duty. The independent TLA+ check evaluates
+`ENABLED ServeB` in the original action definition at each scored state.
+Every replay must reach its last program counter along legal transitions.
+The labels below use T when B can run and F when it cannot.
+
+| Evidence | Window | Expected | Direct | TLC |
+| --- | --- | --- | --- | --- |
+| SQLite, durable | After A, reopen, re-enroll A | TTT | TTT | TTT |
+| SQLite, injected reset | After A, reset, re-enroll A | TTF | TTF | TTF |
+| Synthetic, steady | X, restart, restart, restart | TTTT | TTTT | TTTT |
+| Synthetic, transient | X, re-enroll A, serve A, restart | TFTT | TFTT | TFTT |
+
+A reset alone leaves B eligible because A is absent. Re-enrolling A
+then disables B under the reset cursor. Tracking only whether B remains
+pending misses the drop. We validate each SQLite run against its own
+policy here. The separate durable-policy regression above still rejects
+the injected reset at recovery.
+
+Both synthetic continuations use the same reset policy. They start and end
+at X, where only B is pending and the cursor points to A. With the action
+labels hidden, an observer given only the two endpoints sees identical
+inputs. Losing all history before the final sample has the same ambiguity.
+The two TLC-checked paths witness both possible answers in each case. A
+direct check that knows the missing positions returns **unknown**. Ignoring
+the gaps would incorrectly report continuous eligibility for the transient
+path. A recorded F suffices to witness a drop even if other samples are
+missing. Given a known complete prefix, retaining a single bit recording
+whether B was ever disabled and then checking the final snapshot recovers
+both full verdicts. The bit alone cannot certify coverage. These controls
+simulate retained and missing evidence in memory. They do not test crash
+durability of a production monitor.
+
+On these complete windows, the model adds no detection over direct
+selection. Its contribution here is checking that two histories consistent
+with the same limited evidence are both legal. Neither finite history
+establishes eventual service. See [Lamport, §§8.4–8.6](https://lamport.azurewebsites.net/tla/book-21-07-04.pdf)
+for fairness and [Leucker et al., §3, Theorem 1 and Corollary 1](https://link.springer.com/chapter/10.1007/978-3-030-32079-9_16)
+for earlier work on sound monitoring of incomplete streams. This fixture
+makes no claim of a new general method for handling gaps.
+
+Reproduce the [window comparison](../verification/coordination/check_service.py)
+with the [pinned Rust replay](../verification/coordination/README.md#include-fridica).
+The [two-thread scheduling experiment](../verification/coordination/burst.md)
+measures a different interval, from becoming eligible to first selection.
+
+### Which claims remain open?
+
+[ContrAgent, p. 6](https://arxiv.org/pdf/2609.18128#page=6) distinguishes a
+pending response on a finite prefix from the verdict at session end. In
+the two-slot comparison the scored window ends while B remains pending.
+An unknown past sample and a still-pending future response are different
+questions.
+
+[Khan, pp. 6 and 10](https://arxiv.org/pdf/2606.17182#page=6) already
+demonstrates how missing initialization events affect detection and how a
+projection can suffice for a particular safety result.
+[Salas, §5.2](https://arxiv.org/pdf/2609.31490#page=8) tests reconstruction
+after mutating or deleting records in six classes. Any claim about our
+observer needs a comparison holding the evidence fixed, including which
+events the observer knows it missed.
+
+A related question concerns an interruptible poll. In recoverable mutual
+exclusion, [Golab and Ramaraju, §2](https://uwaterloo.ca/distributed-algorithms-systems-lab/sites/default/files/uploads/files/rme_journal.pdf#page=4)
+allow a starvation exception for infinitely many crashes.
+[Dhoked and Mittal, preprint v1, §2.4](https://arxiv.org/pdf/2110.08308v1#page=7)
+assume a fair history with finitely many failures per process in each
+super-passage. These are different scopes for failure bounds. In our
+case a poll can be interrupted without changing the cursor. Bounding
+cursor changes alone leaves the number of interrupted attempts unrestricted.
+A future comparison should distinguish selection, interruption and committed
+service before interpreting fairness of the atomic model.
+
 ### Can every finite prefix continue fairly?
 
 The 22 December service check explores `Init` and `Next` without fairness

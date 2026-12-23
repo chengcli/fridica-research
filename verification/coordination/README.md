@@ -31,6 +31,11 @@ python3 verification/coordination/check_service.py "$jar"
 | [Advisory steps](check_transition.py) | An injected proposal that changes the generation passes the original checks and fails the generated action property. Dropping sweep fairness exposes an unresolved cycle. |
 | [DutyService](DutyService.tla) · [service checks](check_service.py) | Compare policy choices, repeated cursor resets, intermittent eligibility and fair continuations. The negative controls include a duty that cannot be served. |
 
+The `polls` section of the service report checks [nine interruptible poll
+cases](../../docs/transition-method.md#can-fair-attempts-replace-fair-service).
+The [poll model](Poll.tla) separates interruption from cursor reset. The
+driver expects four progress checks and five starvation counterexamples.
+
 The `dropped_samples` section of the service report removes samples from one
 synthetic window without marking the gap. See the
 [dropped-sample control](../../docs/transition-method.md#what-if-a-sample-is-lost-without-a-marker).

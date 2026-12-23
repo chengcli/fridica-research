@@ -230,7 +230,7 @@ class ServiceTraceTest(unittest.TestCase):
 
     @patch("check_service.run")
     @patch("check_service.verify")
-    def test_eligibility_rejects_incomplete_replay_and_wrong_predeclared_labels(self, verify, run):
+    def test_eligibility_rejects_incomplete_replay_and_wrong_expected_labels(self, verify, run):
         model = (HERE / "DutyService.tla").read_text()
         config = (HERE / "DutyService.cfg").read_text()
         args = ("jar", model, config, self.durable[:2])

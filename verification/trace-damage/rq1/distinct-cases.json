@@ -1,0 +1,415 @@
+{
+  "rule": "normalized spec + config + expected action sequence",
+  "generated": {
+    "total": 2800,
+    "reject_match": 1654,
+    "reject_differ": 1042,
+    "accept_differ": 98,
+    "accept_match": 6
+  },
+  "distinct": {
+    "total": 1555,
+    "reject_match": 865,
+    "reject_differ": 645,
+    "accept_differ": 42,
+    "accept_match": 3,
+    "damage_types": {
+      "relabel": {
+        "total": 394,
+        "reject_match": 0,
+        "reject_differ": 392,
+        "accept_differ": 2,
+        "accept_match": 0
+      },
+      "corrupt": {
+        "total": 851,
+        "reject_match": 848,
+        "reject_differ": 0,
+        "accept_differ": 0,
+        "accept_match": 3
+      },
+      "swap": {
+        "total": 207,
+        "reject_match": 17,
+        "reject_differ": 190,
+        "accept_differ": 0,
+        "accept_match": 0
+      },
+      "drop": {
+        "total": 53,
+        "reject_match": 0,
+        "reject_differ": 53,
+        "accept_differ": 0,
+        "accept_match": 0
+      },
+      "prefix": {
+        "total": 42,
+        "reject_match": 0,
+        "reject_differ": 7,
+        "accept_differ": 35,
+        "accept_match": 0
+      },
+      "more than one damage type": {
+        "total": 8,
+        "reject_match": 0,
+        "reject_differ": 3,
+        "accept_differ": 5,
+        "accept_match": 0
+      }
+    },
+    "positions": {
+      "at": 663,
+      "later": 3,
+      "earlier": 0
+    }
+  },
+  "per_pair": {
+    "A": {
+      "generated": {
+        "total": 193,
+        "reject_match": 86,
+        "reject_differ": 93,
+        "accept_differ": 12,
+        "accept_match": 2
+      },
+      "distinct": {
+        "total": 191,
+        "reject_match": 86,
+        "reject_differ": 93,
+        "accept_differ": 10,
+        "accept_match": 2,
+        "damage_types": {
+          "relabel": {
+            "total": 70,
+            "reject_match": 0,
+            "reject_differ": 68,
+            "accept_differ": 2,
+            "accept_match": 0
+          },
+          "corrupt": {
+            "total": 84,
+            "reject_match": 82,
+            "reject_differ": 0,
+            "accept_differ": 0,
+            "accept_match": 2
+          },
+          "swap": {
+            "total": 21,
+            "reject_match": 4,
+            "reject_differ": 17,
+            "accept_differ": 0,
+            "accept_match": 0
+          },
+          "drop": {
+            "total": 8,
+            "reject_match": 0,
+            "reject_differ": 8,
+            "accept_differ": 0,
+            "accept_match": 0
+          },
+          "prefix": {
+            "total": 6,
+            "reject_match": 0,
+            "reject_differ": 0,
+            "accept_differ": 6,
+            "accept_match": 0
+          },
+          "more than one damage type": {
+            "total": 2,
+            "reject_match": 0,
+            "reject_differ": 0,
+            "accept_differ": 2,
+            "accept_match": 0
+          }
+        },
+        "positions": {
+          "at": 108,
+          "later": 0,
+          "earlier": 0
+        }
+      }
+    },
+    "B": {
+      "generated": {
+        "total": 925,
+        "reject_match": 500,
+        "reject_differ": 401,
+        "accept_differ": 24,
+        "accept_match": 0
+      },
+      "distinct": {
+        "total": 706,
+        "reject_match": 382,
+        "reject_differ": 309,
+        "accept_differ": 15,
+        "accept_match": 0,
+        "damage_types": {
+          "relabel": {
+            "total": 182,
+            "reject_match": 0,
+            "reject_differ": 182,
+            "accept_differ": 0,
+            "accept_match": 0
+          },
+          "corrupt": {
+            "total": 377,
+            "reject_match": 377,
+            "reject_differ": 0,
+            "accept_differ": 0,
+            "accept_match": 0
+          },
+          "swap": {
+            "total": 101,
+            "reject_match": 5,
+            "reject_differ": 96,
+            "accept_differ": 0,
+            "accept_match": 0
+          },
+          "drop": {
+            "total": 23,
+            "reject_match": 0,
+            "reject_differ": 23,
+            "accept_differ": 0,
+            "accept_match": 0
+          },
+          "prefix": {
+            "total": 20,
+            "reject_match": 0,
+            "reject_differ": 6,
+            "accept_differ": 14,
+            "accept_match": 0
+          },
+          "more than one damage type": {
+            "total": 3,
+            "reject_match": 0,
+            "reject_differ": 2,
+            "accept_differ": 1,
+            "accept_match": 0
+          }
+        },
+        "positions": {
+          "at": 207,
+          "later": 1,
+          "earlier": 0
+        }
+      }
+    },
+    "race": {
+      "generated": {
+        "total": 986,
+        "reject_match": 528,
+        "reject_differ": 428,
+        "accept_differ": 30,
+        "accept_match": 0
+      },
+      "distinct": {
+        "total": 491,
+        "reject_match": 264,
+        "reject_differ": 213,
+        "accept_differ": 14,
+        "accept_match": 0,
+        "damage_types": {
+          "relabel": {
+            "total": 126,
+            "reject_match": 0,
+            "reject_differ": 126,
+            "accept_differ": 0,
+            "accept_match": 0
+          },
+          "corrupt": {
+            "total": 260,
+            "reject_match": 260,
+            "reject_differ": 0,
+            "accept_differ": 0,
+            "accept_match": 0
+          },
+          "swap": {
+            "total": 73,
+            "reject_match": 4,
+            "reject_differ": 69,
+            "accept_differ": 0,
+            "accept_match": 0
+          },
+          "drop": {
+            "total": 16,
+            "reject_match": 0,
+            "reject_differ": 16,
+            "accept_differ": 0,
+            "accept_match": 0
+          },
+          "prefix": {
+            "total": 14,
+            "reject_match": 0,
+            "reject_differ": 1,
+            "accept_differ": 13,
+            "accept_match": 0
+          },
+          "more than one damage type": {
+            "total": 2,
+            "reject_match": 0,
+            "reject_differ": 1,
+            "accept_differ": 1,
+            "accept_match": 0
+          }
+        },
+        "positions": {
+          "at": 266,
+          "later": 1,
+          "earlier": 0
+        }
+      }
+    },
+    "C": {
+      "generated": {
+        "total": 696,
+        "reject_match": 540,
+        "reject_differ": 120,
+        "accept_differ": 32,
+        "accept_match": 4
+      },
+      "distinct": {
+        "total": 167,
+        "reject_match": 133,
+        "reject_differ": 30,
+        "accept_differ": 3,
+        "accept_match": 1,
+        "damage_types": {
+          "relabel": {
+            "total": 16,
+            "reject_match": 0,
+            "reject_differ": 16,
+            "accept_differ": 0,
+            "accept_match": 0
+          },
+          "corrupt": {
+            "total": 130,
+            "reject_match": 129,
+            "reject_differ": 0,
+            "accept_differ": 0,
+            "accept_match": 1
+          },
+          "swap": {
+            "total": 12,
+            "reject_match": 4,
+            "reject_differ": 8,
+            "accept_differ": 0,
+            "accept_match": 0
+          },
+          "drop": {
+            "total": 6,
+            "reject_match": 0,
+            "reject_differ": 6,
+            "accept_differ": 0,
+            "accept_match": 0
+          },
+          "prefix": {
+            "total": 2,
+            "reject_match": 0,
+            "reject_differ": 0,
+            "accept_differ": 2,
+            "accept_match": 0
+          },
+          "more than one damage type": {
+            "total": 1,
+            "reject_match": 0,
+            "reject_differ": 0,
+            "accept_differ": 1,
+            "accept_match": 0
+          }
+        },
+        "positions": {
+          "at": 82,
+          "later": 1,
+          "earlier": 0
+        }
+      }
+    }
+  },
+  "conflicts": {},
+  "cross_pair_groups": {},
+  "within_recording_duplicate_groups": 8,
+  "within_recording_damage_types": {
+    "drop+prefix": 8
+  },
+  "accepted_groups": {
+    "e9067a32bc2f32c123f63417ad7f797d971bb65a01e11a98ffef908d396e9720": [
+      "Rq1AMutantK62"
+    ],
+    "95504094ad1e3812faee29fda588b8ef1107e43281a30b143bf6056d8ad347b6": [
+      "Rq1AOriginalK90"
+    ],
+    "5bd8db6e941f2d708e717ffb912abf4a4bf9ede1bf0deeefbac2a22272df524d": [
+      "Rq1COlderNoSequenceK64",
+      "Rq1COlderSkipClaimK64",
+      "Rq1CSameNoSequenceK64",
+      "Rq1CSameSkipClaimK64"
+    ]
+  },
+  "undamaged_groups": [
+    {
+      "recordings": [
+        "Rq1AMutant"
+      ],
+      "expected_sequences_match": true
+    },
+    {
+      "recordings": [
+        "Rq1AOriginal"
+      ],
+      "expected_sequences_match": true
+    },
+    {
+      "recordings": [
+        "Rq1BM1"
+      ],
+      "expected_sequences_match": true
+    },
+    {
+      "recordings": [
+        "Rq1BM12"
+      ],
+      "expected_sequences_match": true
+    },
+    {
+      "recordings": [
+        "Rq1BM2",
+        "Rq1BOrig"
+      ],
+      "expected_sequences_match": true
+    },
+    {
+      "recordings": [
+        "Rq1RM1",
+        "Rq1ROrig"
+      ],
+      "expected_sequences_match": true
+    },
+    {
+      "recordings": [
+        "Rq1RM12",
+        "Rq1RM2"
+      ],
+      "expected_sequences_match": true
+    },
+    {
+      "recordings": [
+        "Rq1COlderNoGeneration",
+        "Rq1COlderOrig",
+        "Rq1CSameNoGeneration",
+        "Rq1CSameOrig"
+      ],
+      "expected_sequences_match": true
+    },
+    {
+      "recordings": [
+        "Rq1COlderNoSequence",
+        "Rq1COlderSkipClaim",
+        "Rq1CSameNoSequence",
+        "Rq1CSameSkipClaim"
+      ],
+      "expected_sequences_match": true
+    }
+  ],
+  "expected_sequence_normalizations": 0,
+  "without_expected_sequence": 1535
+}

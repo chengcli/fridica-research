@@ -1,0 +1,920 @@
+diff --git a/src/threads/actor.rs b/src/threads/actor.rs
+index 25199ca..44e9c46 100644
+--- a/src/threads/actor.rs
++++ b/src/threads/actor.rs
+@@ -498,3 +498,8 @@ impl<P: Parent> Actor<P> {
+                 until: if kind == "obligation_due" && !self.observe_only {
+-                    Some(now)
++                    // CAV 2027 experiment (local only): the mutant spends the wake.
++                    if std::env::var_os("FRIDICA_MUTANT_SPEND_PAUSED_WAKE").is_some() {
++                        None
++                    } else {
++                        Some(now)
++                    }
+                 } else {
+diff --git a/src/watch/mod.rs b/src/watch/mod.rs
+index ddf2564..006cbd5 100644
+--- a/src/watch/mod.rs
++++ b/src/watch/mod.rs
+@@ -558,2 +558,16 @@ impl Watched {
+         };
++        // CAV 2027 experiment (local only): the mutant skips claim validation.
++        if std::env::var_os("FRIDICA_MUTANT_SKIP_CLAIM").is_some() {
++            return Ok(Some(current));
++        }
++        // Keep the nonzero sequence and the generation, omit the sequence comparison.
++        if std::env::var_os("FRIDICA_MUTANT_NO_SEQUENCE").is_some() {
++            return Ok((claim.sequence != 0 && cursor(&current)?.generation == claim.generation)
++                .then_some(current));
++        }
++        // PR #213's no_generation fault: keep the sequence comparison, omit the generation.
++        if std::env::var_os("FRIDICA_MUTANT_NO_GENERATION").is_some() {
++            return Ok((claim.sequence != 0 && cursor(&current)?.sequence == claim.sequence)
++                .then_some(current));
++        }
+         Ok(cursor(&current)?.accepts(claim, true).then_some(current))
+diff --git a/tests/parent_compatibility.rs b/tests/parent_compatibility.rs
+index 2c701cf..fd4e3ff 100644
+--- a/tests/parent_compatibility.rs
++++ b/tests/parent_compatibility.rs
+@@ -1171 +1171,440 @@ async fn a_board_watcher_report_gives_the_parent_a_turn_with_the_finding() {
+ }
++
++// ---- CAV 2027 RQ1 pair B (local, not for upstream): keep a due wake while paused ----
++// Same schedule as paused_due_work_reaches_the_parent_once_after_resume_and_restart,
++// with observations instead of assertions. FRIDICA_MUTANT_DROP_KEEPWAKE (vendored
++// fridica-store-sqlite) lets a paused thread claim its due wake, as in 0.4.0.
++// epoch counts controls (the model's ghost counter); crash counts reopenings.
++#[derive(Default)]
++struct Ghost {
++    epoch: u64,
++    crash: u64,
++}
++struct Rec {
++    inner: Script,
++    store: Mutex<Option<Store>>,
++    log: Arc<Mutex<Vec<Value>>>,
++    ghost: Arc<Mutex<Ghost>>,
++}
++// ---- CAV 2027 direct-assertion control (local, not for upstream): full table dumps ----
++// Every observation also records the rows of the tables below, so assertions can be
++// written afterwards against the store as a test would query it.
++const CAV_DUMP_TABLES: &[&str] = &[
++    "threads", "thread_inbox", "obligations", "obligation_posts", "parent_turns",
++    "replay_events", "outbox", "health_events",
++];
++async fn cav_dump(store: &Store) -> Value {
++    store
++        .call(|c| {
++            let mut out = serde_json::Map::new();
++            for t in CAV_DUMP_TABLES {
++                let exists: i64 = c.query_row(
++                    "SELECT count(*) FROM sqlite_master WHERE type='table' AND name=?",
++                    [t],
++                    |r| r.get(0),
++                )?;
++                if exists == 0 {
++                    continue;
++                }
++                let mut s = c.prepare(&format!("SELECT * FROM {t} ORDER BY rowid"))?;
++                let names: Vec<String> = s.column_names().iter().map(|n| n.to_string()).collect();
++                let rows = s
++                    .query_map([], |r| {
++                        let mut m = serde_json::Map::new();
++                        for (i, n) in names.iter().enumerate() {
++                            use rusqlite::types::ValueRef;
++                            let v = match r.get_ref(i)? {
++                                ValueRef::Null => Value::Null,
++                                ValueRef::Integer(x) => json!(x),
++                                ValueRef::Real(x) => json!(x),
++                                ValueRef::Text(b) => {
++                                    let s = String::from_utf8_lossy(b).into_owned();
++                                    if n.ends_with("_json") {
++                                        serde_json::from_str(&s).unwrap_or(Value::String(s))
++                                    } else {
++                                        Value::String(s)
++                                    }
++                                }
++                                ValueRef::Blob(b) => json!({ "blob_len": b.len() }),
++                            };
++                            m.insert(n.clone(), v);
++                        }
++                        Ok(Value::Object(m))
++                    })?
++                    .collect::<Result<Vec<_>, _>>()?;
++                out.insert(t.to_string(), Value::Array(rows));
++            }
++            Ok(Value::Object(out))
++        })
++        .await
++        .unwrap()
++}
++async fn observe_b(store: &Store, event: &str, ghost: &Arc<Mutex<Ghost>>) -> Value {
++    let (control, obligation, inbox): (Option<String>, Option<String>, Option<String>) = store
++        .call(|c| {
++            let control = c
++                .query_row("SELECT control FROM threads WHERE id=?", [SESSION], |r| r.get(0))
++                .ok();
++            let obligation = c
++                .query_row("SELECT state FROM obligations WHERE id='a'", [], |r| r.get(0))
++                .ok();
++            let inbox = c
++                .query_row(
++                    "SELECT state FROM thread_inbox WHERE kind='obligation_due' ORDER BY id DESC LIMIT 1",
++                    [],
++                    |r| r.get(0),
++                )
++                .ok();
++            Ok((control, obligation, inbox))
++        })
++        .await
++        .unwrap();
++    let due = match obligation.as_deref() {
++        None => "none",
++        Some("open") | Some("deferred") | Some("awaiting_delivery") => "open",
++        Some(_) => "handled",
++    };
++    let token = match inbox.as_deref() {
++        None => "none",
++        Some("pending") => "queued",
++        Some("processing") => "claimed",
++        Some(_) => "spent",
++    };
++    let dump = cav_dump(store).await;
++    let g = ghost.lock().unwrap();
++    json!({
++        "event": event,
++        "epoch": g.epoch,
++        "crash": g.crash,
++        "paused": control.as_deref().is_some_and(|c| c != "active"),
++        "poll": 3,
++        "retired": false,
++        "due": due,
++        "token": token,
++        "raw": {"control": control, "obligation": obligation, "inbox": inbox},
++        "dump": dump,
++    })
++}
++impl Parent for Rec {
++    fn decide(&self, r: ParentRequest) -> AdapterFuture<'_, Result<Value, ParentFailure>> {
++        Box::pin(async move {
++            let store = self.store.lock().unwrap().clone().unwrap();
++            let o = observe_b(&store, "ParentCall", &self.ghost).await;
++            self.log.lock().unwrap().push(o);
++            self.inner.decide(r).await
++        })
++    }
++}
++async fn replay_b(store: &Store) -> Value {
++    let rows: Vec<(i64, String, String)> = store
++        .call(|c| {
++            let mut s = c.prepare("SELECT seq, kind, payload_json FROM replay_events ORDER BY seq")?;
++            let rows = s
++                .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?
++                .collect::<Result<Vec<_>, _>>()?;
++            Ok(rows)
++        })
++        .await
++        .unwrap();
++    let tables: (Vec<String>, Vec<String>, i64) = store
++        .call(|c| {
++            let inbox = c
++                .prepare("SELECT kind||':'||state FROM thread_inbox ORDER BY id")?
++                .query_map([], |r| r.get(0))?
++                .collect::<Result<Vec<String>, _>>()?;
++            let obligations = c
++                .prepare("SELECT id||':'||state FROM obligations ORDER BY id")?
++                .query_map([], |r| r.get(0))?
++                .collect::<Result<Vec<String>, _>>()?;
++            let turns: i64 = c.query_row("SELECT count(*) FROM parent_turns", [], |r| r.get(0))?;
++            Ok((inbox, obligations, turns))
++        })
++        .await
++        .unwrap();
++    json!({
++        "replay_events": rows.into_iter().map(|(seq, kind, payload)| json!({
++            "seq": seq, "kind": kind,
++            "payload": serde_json::from_str::<Value>(&payload).unwrap_or(Value::Null)
++        })).collect::<Vec<_>>(),
++        "thread_inbox": tables.0,
++        "obligations": tables.1,
++        "parent_turns": tables.2,
++    })
++}
++
++async fn cav_install_triggers(store: &Store) {
++    store
++        .call(|c| {
++            c.execute_batch(
++                "CREATE TABLE IF NOT EXISTS cav_events(seq INTEGER PRIMARY KEY AUTOINCREMENT,
++                    tbl TEXT, ref TEXT, kind TEXT, old_state TEXT, new_state TEXT, control TEXT, note TEXT);
++                 CREATE TRIGGER cav_inbox_ins AFTER INSERT ON thread_inbox BEGIN
++                    INSERT INTO cav_events(tbl,ref,kind,old_state,new_state,control)
++                    VALUES('inbox',NEW.id,NEW.kind,NULL,NEW.state,(SELECT control FROM threads WHERE id=NEW.session_id)); END;
++                 CREATE TRIGGER cav_inbox_upd AFTER UPDATE OF state ON thread_inbox WHEN OLD.state IS NOT NEW.state BEGIN
++                    INSERT INTO cav_events(tbl,ref,kind,old_state,new_state,control)
++                    VALUES('inbox',NEW.id,NEW.kind,OLD.state,NEW.state,(SELECT control FROM threads WHERE id=NEW.session_id)); END;
++                 CREATE TRIGGER cav_obl_ins AFTER INSERT ON obligations BEGIN
++                    INSERT INTO cav_events(tbl,ref,kind,old_state,new_state,control)
++                    VALUES('obligation',NEW.id,NEW.kind,NULL,NEW.state,(SELECT control FROM threads WHERE id=NEW.session_id)); END;
++                 CREATE TRIGGER cav_obl_upd AFTER UPDATE OF state ON obligations WHEN OLD.state IS NOT NEW.state BEGIN
++                    INSERT INTO cav_events(tbl,ref,kind,old_state,new_state,control)
++                    VALUES('obligation',NEW.id,NEW.kind,OLD.state,NEW.state,(SELECT control FROM threads WHERE id=NEW.session_id)); END;
++                 CREATE TRIGGER cav_thread_upd AFTER UPDATE OF control ON threads WHEN OLD.control IS NOT NEW.control BEGIN
++                    INSERT INTO cav_events(tbl,ref,kind,old_state,new_state,control)
++                    VALUES('thread',NEW.id,NULL,OLD.control,NEW.control,NEW.control); END;",
++            )?;
++            Ok(())
++        })
++        .await
++        .unwrap();
++}
++async fn cav_events(store: &Store) -> Vec<Value> {
++    store
++        .call(|c| {
++            let mut s = c.prepare("SELECT seq,tbl,ref,kind,old_state,new_state,control,note FROM cav_events ORDER BY seq")?;
++            let rows = s
++                .query_map([], |r| {
++                    Ok(json!({"seq": r.get::<_, i64>(0)?, "tbl": r.get::<_, Option<String>>(1)?,
++                        "ref": r.get::<_, Option<String>>(2)?, "kind": r.get::<_, Option<String>>(3)?,
++                        "old": r.get::<_, Option<String>>(4)?, "new": r.get::<_, Option<String>>(5)?,
++                        "control": r.get::<_, Option<String>>(6)?, "note": r.get::<_, Option<String>>(7)?}))
++                })?
++                .collect::<Result<Vec<_>, _>>()?;
++            Ok(rows)
++        })
++        .await
++        .unwrap()
++}
++
++#[tokio::test]
++async fn cav_rq1_pair_b() {
++    let declined = || Ok(json!({"dispositions":[{"id":"a","state":"declined","reason":"Resolved in Jira"}]}));
++    let f = Fixture::new(vec![]).await;
++    let log = Arc::new(Mutex::new(vec![]));
++    let ghost = Arc::new(Mutex::new(Ghost::default()));
++    let rec = Arc::new(Rec {
++        inner: Script {
++            responses: Mutex::new(vec![declined(), declined(), declined()].into()),
++            calls: Mutex::new(vec![]),
++            hook: Mutex::new(None),
++        },
++        store: Mutex::new(Some(f.store.clone())),
++        log: log.clone(),
++        ghost: ghost.clone(),
++    });
++    let actor = |f: &Fixture| Actor {
++        limits: Default::default(),
++        parent_timeout: Duration::from_secs(2),
++        ..Actor::configured(
++            f.config.clone(),
++            Arc::new(f.store.clone()),
++            rec.clone(),
++            f.clock.clone(),
++            f.ids.clone(),
++        )
++        .unwrap()
++    };
++    // Request-level events in commit order: test-only triggers, no change to the code.
++    cav_install_triggers(&f.store).await;
++    let push = |o: Value| log.lock().unwrap().push(o);
++    let mut steps = vec![];
++    push(observe_b(&f.store, "Init", &ghost).await);
++    f.open_timer().await;
++    push(observe_b(&f.store, "OpenTimer", &ghost).await);
++    controls::apply(&f.store, SESSION.into(), Control::Pause { reason: "hold".into() }, Authority::Owner, 12.)
++        .await
++        .unwrap();
++    ghost.lock().unwrap().epoch += 1;
++    push(observe_b(&f.store, "Pause", &ghost).await);
++    let swept = attention::sweep(&f.store, 20.).await.unwrap();
++    push(observe_b(&f.store, "Sweep", &ghost).await);
++    let step = actor(&f).step(SESSION.into()).await.unwrap();
++    steps.push(format!("{step:?}"));
++    push(observe_b(&f.store, "ActorStepWhilePaused", &ghost).await);
++    controls::apply(&f.store, SESSION.into(), Control::Resume, Authority::Owner, 21.)
++        .await
++        .unwrap();
++    ghost.lock().unwrap().epoch += 1;
++    push(observe_b(&f.store, "Resume", &ghost).await);
++    let f = f.reopen().await;
++    *rec.store.lock().unwrap() = Some(f.store.clone());
++    ghost.lock().unwrap().crash += 1;
++    f.store
++        .call(|c| { c.execute("INSERT INTO cav_events(tbl,note) VALUES('test','Reopen')", [])?; Ok(()) })
++        .await
++        .unwrap();
++    push(observe_b(&f.store, "Reopen", &ghost).await);
++    f.clock.set(21.);
++    let swept2 = attention::sweep(&f.store, 21.).await.unwrap();
++    push(observe_b(&f.store, "Sweep", &ghost).await);
++    let step = actor(&f).step(SESSION.into()).await.unwrap();
++    steps.push(format!("{step:?}"));
++    push(observe_b(&f.store, "ActorStep", &ghost).await);
++    let swept3 = attention::sweep(&f.store, 1000.).await.unwrap();
++    push(observe_b(&f.store, "Sweep", &ghost).await);
++    let step = actor(&f).step(SESSION.into()).await.unwrap();
++    steps.push(format!("{step:?}"));
++    push(observe_b(&f.store, "ActorStep", &ghost).await);
++    let events = cav_events(&f.store).await;
++    let effects = replay_b(&f.store).await;
++    let f = f.reopen().await;
++    let reopened = replay_b(&f.store).await;
++    let out = json!({
++        "variant": format!("claim_guard_dropped={} put_back_dropped={}",
++            std::env::var_os("FRIDICA_MUTANT_DROP_KEEPWAKE").is_some(),
++            std::env::var_os("FRIDICA_MUTANT_SPEND_PAUSED_WAKE").is_some()),
++        "events": events,
++        "swept": [swept, swept2, swept3],
++        "steps": steps,
++        "parent_calls": rec.inner.calls.lock().unwrap().len(),
++        "trace": Value::Array(log.lock().unwrap().clone()),
++        "effects": effects,
++        "after_reopen": reopened,
++    });
++    if let Some(path) = std::env::var_os("RQ1_OUT") {
++        std::fs::write(path, serde_json::to_string_pretty(&out).unwrap()).unwrap();
++    }
++    println!("{}", serde_json::to_string(&out).unwrap());
++}
++
++// ---- CAV 2027 RQ1/RQ2 race (local, not for upstream): a pause between claim and thread load ----
++// The actor claims a due wake in one transaction and loads its thread in the next
++// (Actor::step -> claim_due, then handle -> load). PauseAfterClaim wraps the store the
++// actor uses: right after the transaction that leaves the due wake 'processing' commits,
++// it applies an owner Pause through the inner store, before the actor's next
++// transaction. Same interleaving every run. The put-back in Actor::quiet
++// (FRIDICA_MUTANT_SPEND_PAUSED_WAKE removes it) is the only defence on this path:
++// the claim happened while the thread was still active, so the claim guard does not apply.
++struct PauseAfterClaim {
++    inner: Store,
++    fired: std::sync::atomic::AtomicBool,
++    log: Arc<Mutex<Vec<Value>>>,
++    ghost: Arc<Mutex<Ghost>>,
++}
++impl fridica::core::store::Store for PauseAfterClaim {
++    fn run(&self, work: fridica::core::store::Work) -> fridica::core::store::Pending<'_> {
++        use std::sync::atomic::Ordering;
++        Box::pin(async move {
++            let out = self.inner.run(work).await?;
++            if !self.fired.load(Ordering::SeqCst) {
++                let claimed: i64 = self
++                    .inner
++                    .call(|c| {
++                        Ok(c.query_row(
++                            "SELECT count(*) FROM thread_inbox WHERE kind='obligation_due' AND state='processing'",
++                            [],
++                            |r| r.get(0),
++                        )?)
++                    })
++                    .await?;
++                if claimed > 0 {
++                    self.fired.store(true, Ordering::SeqCst);
++                    let o = observe_b(&self.inner, "ClaimCommitted", &self.ghost).await;
++                    self.log.lock().unwrap().push(o);
++                    controls::apply(
++                        &self.inner,
++                        SESSION.into(),
++                        Control::Pause { reason: "hold".into() },
++                        Authority::Owner,
++                        20.,
++                    )
++                    .await?;
++                    self.ghost.lock().unwrap().epoch += 1;
++                    let o = observe_b(&self.inner, "PauseBeforeLoad", &self.ghost).await;
++                    self.log.lock().unwrap().push(o);
++                }
++            }
++            Ok(out)
++        })
++    }
++}
++
++#[tokio::test]
++async fn cav_rq1_race_pause_after_claim() {
++    let declined = || Ok(json!({"dispositions":[{"id":"a","state":"declined","reason":"Resolved in Jira"}]}));
++    let f = Fixture::new(vec![]).await;
++    let log = Arc::new(Mutex::new(vec![]));
++    let ghost = Arc::new(Mutex::new(Ghost::default()));
++    let rec = Arc::new(Rec {
++        inner: Script {
++            responses: Mutex::new(vec![declined(), declined(), declined()].into()),
++            calls: Mutex::new(vec![]),
++            hook: Mutex::new(None),
++        },
++        store: Mutex::new(Some(f.store.clone())),
++        log: log.clone(),
++        ghost: ghost.clone(),
++    });
++    let actor_on = |f: &Fixture, store: fridica::store::Shared| Actor {
++        limits: Default::default(),
++        parent_timeout: Duration::from_secs(2),
++        ..Actor::configured(f.config.clone(), store, rec.clone(), f.clock.clone(), f.ids.clone()).unwrap()
++    };
++    cav_install_triggers(&f.store).await;
++    let push = |o: Value| log.lock().unwrap().push(o);
++    let mut steps = vec![];
++    push(observe_b(&f.store, "Init", &ghost).await);
++    f.open_timer().await;
++    push(observe_b(&f.store, "OpenTimer", &ghost).await);
++    let swept = attention::sweep(&f.store, 20.).await.unwrap();
++    push(observe_b(&f.store, "Sweep", &ghost).await);
++    // The thread is active when the actor claims; the pause lands before the load.
++    let racing = Arc::new(PauseAfterClaim {
++        inner: f.store.clone(),
++        fired: Default::default(),
++        log: log.clone(),
++        ghost: ghost.clone(),
++    });
++    let step = actor_on(&f, racing.clone() as fridica::store::Shared).step(SESSION.into()).await.unwrap();
++    steps.push(format!("{step:?}"));
++    let fired = racing.fired.load(std::sync::atomic::Ordering::SeqCst);
++    push(observe_b(&f.store, "ActorStepRacedByPause", &ghost).await);
++    controls::apply(&f.store, SESSION.into(), Control::Resume, Authority::Owner, 21.)
++        .await
++        .unwrap();
++    ghost.lock().unwrap().epoch += 1;
++    push(observe_b(&f.store, "Resume", &ghost).await);
++    drop(racing);
++    let f = f.reopen().await;
++    *rec.store.lock().unwrap() = Some(f.store.clone());
++    ghost.lock().unwrap().crash += 1;
++    f.store
++        .call(|c| { c.execute("INSERT INTO cav_events(tbl,note) VALUES('test','Reopen')", [])?; Ok(()) })
++        .await
++        .unwrap();
++    push(observe_b(&f.store, "Reopen", &ghost).await);
++    f.clock.set(21.);
++    let swept2 = attention::sweep(&f.store, 21.).await.unwrap();
++    push(observe_b(&f.store, "Sweep", &ghost).await);
++    let step = actor_on(&f, Arc::new(f.store.clone())).step(SESSION.into()).await.unwrap();
++    steps.push(format!("{step:?}"));
++    push(observe_b(&f.store, "ActorStep", &ghost).await);
++    let swept3 = attention::sweep(&f.store, 1000.).await.unwrap();
++    push(observe_b(&f.store, "Sweep", &ghost).await);
++    let step = actor_on(&f, Arc::new(f.store.clone())).step(SESSION.into()).await.unwrap();
++    steps.push(format!("{step:?}"));
++    push(observe_b(&f.store, "ActorStep", &ghost).await);
++    let events = cav_events(&f.store).await;
++    let effects = replay_b(&f.store).await;
++    let f = f.reopen().await;
++    let reopened = replay_b(&f.store).await;
++    let out = json!({
++        "variant": format!("claim_guard_dropped={} put_back_dropped={}",
++            std::env::var_os("FRIDICA_MUTANT_DROP_KEEPWAKE").is_some(),
++            std::env::var_os("FRIDICA_MUTANT_SPEND_PAUSED_WAKE").is_some()),
++        "race_fired": fired,
++        "events": events,
++        "swept": [swept, swept2, swept3],
++        "steps": steps,
++        "parent_calls": rec.inner.calls.lock().unwrap().len(),
++        "trace": Value::Array(log.lock().unwrap().clone()),
++        "effects": effects,
++        "after_reopen": reopened,
++    });
++    if let Some(path) = std::env::var_os("RQ1_OUT") {
++        std::fs::write(path, serde_json::to_string_pretty(&out).unwrap()).unwrap();
++    }
++    println!("{}", serde_json::to_string(&out).unwrap());
++    assert!(fired, "the pause did not land between claim and load");
++}
+diff --git a/tests/watch.rs b/tests/watch.rs
+index 5613e15..193df8a 100644
+--- a/tests/watch.rs
++++ b/tests/watch.rs
+@@ -1107 +1107,435 @@ async fn removing_channel_scope_disables_even_an_explicit_board() {
+ }
++
++// ---- CAV 2027 experiment (local, not for upstream): record the #212 late-reply trace ----
++// Observations are projected onto WatchWake fields: epoch = cursor.generation,
++// paused, poll = generation of the in-flight claim (3 = idle), retired = done.
++// Set TRACE_OUT to write the trace; set FRIDICA_MUTANT_SKIP_CLAIM in the
++// mutant build (src/watch/mod.rs) to skip claim validation.
++struct Traced {
++    store: Store,
++    log: Arc<Mutex<Vec<Value>>>,
++}
++// ---- CAV 2027 direct-assertion control (local, not for upstream): full table dumps ----
++// Every observation also records the rows of the tables below, so assertions can be
++// written afterwards against the store as a test would query it.
++const CAV_DUMP_TABLES: &[&str] = &[
++    "threads", "thread_inbox", "obligations", "obligation_posts", "parent_turns",
++    "replay_events", "outbox", "health_events",
++];
++async fn cav_dump(store: &Store) -> Value {
++    store
++        .call(|c| {
++            let mut out = serde_json::Map::new();
++            for t in CAV_DUMP_TABLES {
++                let exists: i64 = c.query_row(
++                    "SELECT count(*) FROM sqlite_master WHERE type='table' AND name=?",
++                    [t],
++                    |r| r.get(0),
++                )?;
++                if exists == 0 {
++                    continue;
++                }
++                let mut s = c.prepare(&format!("SELECT * FROM {t} ORDER BY rowid"))?;
++                let names: Vec<String> = s.column_names().iter().map(|n| n.to_string()).collect();
++                let rows = s
++                    .query_map([], |r| {
++                        let mut m = serde_json::Map::new();
++                        for (i, n) in names.iter().enumerate() {
++                            use rusqlite::types::ValueRef;
++                            let v = match r.get_ref(i)? {
++                                ValueRef::Null => Value::Null,
++                                ValueRef::Integer(x) => json!(x),
++                                ValueRef::Real(x) => json!(x),
++                                ValueRef::Text(b) => {
++                                    let s = String::from_utf8_lossy(b).into_owned();
++                                    if n.ends_with("_json") {
++                                        serde_json::from_str(&s).unwrap_or(Value::String(s))
++                                    } else {
++                                        Value::String(s)
++                                    }
++                                }
++                                ValueRef::Blob(b) => json!({ "blob_len": b.len() }),
++                            };
++                            m.insert(n.clone(), v);
++                        }
++                        Ok(Value::Object(m))
++                    })?
++                    .collect::<Result<Vec<_>, _>>()?;
++                out.insert(t.to_string(), Value::Array(rows));
++            }
++            Ok(Value::Object(out))
++        })
++        .await
++        .unwrap()
++}
++async fn observe(store: &Store, action: &str, poll: i64) -> Value {
++    let raw: String = store
++        .call(|c| {
++            Ok(c.query_row(
++                &format!("SELECT ifnull(json_extract(context_json,'$.jira_watch'),'null') FROM threads WHERE id='{OWNED}'"),
++                [],
++                |r| r.get(0),
++            )?)
++        })
++        .await
++        .unwrap();
++    let w: Value = serde_json::from_str(&raw).unwrap_or(Value::Null);
++    json!({
++        "action": action,
++        "epoch": w["cursor"]["generation"].as_u64().unwrap_or(0),
++        "sequence": w["cursor"]["sequence"].as_u64().unwrap_or(0),
++        "paused": w["paused"] == true,
++        "poll": poll,
++        "retired": w["done"] == true,
++        "last_poll": !w["last_poll"].is_null(),
++        "dump": cav_dump(store).await,
++    })
++}
++impl Board for Traced {
++    fn search<'a>(
++        &'a self,
++        _: &'a str,
++        queries: &'a [Query],
++    ) -> AdapterFuture<'a, anyhow::Result<Vec<watch::SearchResult>>> {
++        Box::pin(async move {
++            // The claim was committed before the request: record it.
++            let start = observe(&self.store, "Start", -1).await;
++            let claimed = start["epoch"].as_i64().unwrap();
++            let mut start = start;
++            start["poll"] = json!(claimed);
++            self.log.lock().unwrap().push(start);
++            self.store.transact(|u| watch::set_paused(u, OWNED, true)).await?;
++            let o = observe(&self.store, "Toggle", claimed).await;
++            self.log.lock().unwrap().push(o);
++            self.store.transact(|u| watch::set_paused(u, OWNED, false)).await?;
++            let o = observe(&self.store, "Toggle", claimed).await;
++            self.log.lock().unwrap().push(o);
++            let mut pages = vec![
++                watch::SearchResult { issues: vec![], coverage: watch::PageCoverage::Complete };
++                queries.len()
++            ];
++            pages[0].issues = vec![row("PM-1", "Done", None)];
++            Ok(pages)
++        })
++    }
++}
++
++#[tokio::test]
++async fn cav_trace_late_reply() {
++    let mut h = Harness::new().await;
++    let log = Arc::new(Mutex::new(vec![observe(&h.store, "Init", 3).await]));
++    let watcher = Watcher {
++        config: h.watcher.config.clone(),
++        store: h.watcher.store.clone(),
++        clock: h.watcher.clock.clone(),
++        board: Arc::new(Traced { store: h.store.clone(), log: log.clone() }),
++    };
++    let _ = watcher.pass(&mut h.schedule).await.unwrap();
++    let end = observe(&h.store, "Finish", 3).await;
++    log.lock().unwrap().push(end);
++    let trace = Value::Array(log.lock().unwrap().clone());
++    if let Some(path) = std::env::var_os("TRACE_OUT") {
++        std::fs::write(path, serde_json::to_string_pretty(&trace).unwrap()).unwrap();
++    }
++    println!("{}", serde_json::to_string(&trace).unwrap());
++}
++
++// ---- CAV 2027 RQ1 pair A: fresh vs stale reply with the same payload ----
++// The first request is overtaken by pause+resume (stale); later requests are
++// fresh. Every reply is the same complete page with PM-1 Done. Writes the
++// trace, the final snapshot (raw and reopened) and the committed effects
++// (replay_events in transaction order) to RQ1_OUT.
++struct PairA {
++    store: Store,
++    log: Arc<Mutex<Vec<Value>>>,
++    calls: std::sync::atomic::AtomicUsize,
++}
++impl Board for PairA {
++    fn search<'a>(
++        &'a self,
++        _: &'a str,
++        queries: &'a [Query],
++    ) -> AdapterFuture<'a, anyhow::Result<Vec<watch::SearchResult>>> {
++        Box::pin(async move {
++            let n = self.calls.fetch_add(1, Ordering::SeqCst);
++            let mut start = observe(&self.store, "Start", -1).await;
++            let claimed = start["epoch"].as_i64().unwrap();
++            start["poll"] = json!(claimed);
++            self.log.lock().unwrap().push(start);
++            if n == 0 {
++                self.store.transact(|u| watch::set_paused(u, OWNED, true)).await?;
++                let o = observe(&self.store, "Toggle", claimed).await;
++                self.log.lock().unwrap().push(o);
++                self.store.transact(|u| watch::set_paused(u, OWNED, false)).await?;
++                let o = observe(&self.store, "Toggle", claimed).await;
++                self.log.lock().unwrap().push(o);
++            }
++            let mut pages = vec![
++                watch::SearchResult { issues: vec![], coverage: watch::PageCoverage::Complete };
++                queries.len()
++            ];
++            pages[0].issues = vec![row("PM-1", "Done", None)];
++            Ok(pages)
++        })
++    }
++}
++
++async fn raw_watch(store: &Store) -> Value {
++    let raw: String = store
++        .call(|c| {
++            Ok(c.query_row(
++                &format!("SELECT ifnull(json_extract(context_json,'$.jira_watch'),'null') FROM threads WHERE id='{OWNED}'"),
++                [],
++                |r| r.get(0),
++            )?)
++        })
++        .await
++        .unwrap();
++    serde_json::from_str(&raw).unwrap_or(Value::Null)
++}
++
++async fn effects(store: &Store) -> Value {
++    let rows: Vec<(i64, String, String)> = store
++        .call(|c| {
++            let mut s = c.prepare("SELECT seq, kind, payload_json FROM replay_events ORDER BY seq")?;
++            let rows = s
++                .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?
++                .collect::<Result<Vec<_>, _>>()?;
++            Ok(rows)
++        })
++        .await
++        .unwrap();
++    let health: Vec<String> = store
++        .call(|c| {
++            let mut s = c.prepare("SELECT kind FROM health_events ORDER BY rowid")?;
++            let rows = s.query_map([], |r| r.get(0))?.collect::<Result<Vec<_>, _>>()?;
++            Ok(rows)
++        })
++        .await
++        .unwrap();
++    json!({
++        "replay_events": rows.into_iter().map(|(seq, kind, payload)| json!({
++            "seq": seq, "kind": kind,
++            "payload": serde_json::from_str::<Value>(&payload).unwrap_or(Value::Null)
++        })).collect::<Vec<_>>(),
++        "health_events": health,
++    })
++}
++
++#[tokio::test]
++async fn cav_rq1_pair_a() {
++    let mut h = Harness::new().await;
++    let log = Arc::new(Mutex::new(vec![observe(&h.store, "Init", 3).await]));
++    let board = Arc::new(PairA {
++        store: h.store.clone(),
++        log: log.clone(),
++        calls: Default::default(),
++    });
++    let watcher = Watcher {
++        config: h.watcher.config.clone(),
++        store: h.watcher.store.clone(),
++        clock: h.watcher.clock.clone(),
++        board: board.clone(),
++    };
++    let mut passes = vec![];
++    for _ in 0..3 {
++        let before = board.calls.load(Ordering::SeqCst);
++        let reports = watcher.pass(&mut h.schedule).await.unwrap();
++        passes.push(reports.len());
++        if board.calls.load(Ordering::SeqCst) > before {
++            let mut end = observe(&h.store, "Finish", 3).await;
++            end["events_so_far"] = json!(effects(&h.store).await["replay_events"].as_array().map_or(0, Vec::len));
++            log.lock().unwrap().push(end);
++        }
++    }
++    let snapshot = raw_watch(&h.store).await;
++    let committed = effects(&h.store).await;
++    let passes_board_calls = board.calls.load(Ordering::SeqCst);
++    let trace = Value::Array(log.lock().unwrap().clone());
++    // Close every handle, then reopen the database as a restarted daemon would.
++    drop(watcher);
++    drop(board);
++    let Harness { _dir, store, watcher: first, .. } = h;
++    drop(first);
++    drop(store);
++    let mut reopened = None;
++    for _ in 0..200 {
++        match Store::open(_dir.path().join("db")).await {
++            Ok(s) => { reopened = Some(s); break; }
++            Err(_) => std::thread::sleep(std::time::Duration::from_millis(25)),
++        }
++    }
++    let reopened = reopened.expect("database did not reopen within 5 s");
++    let snapshot_reopened = raw_watch(&reopened).await;
++    let out = json!({
++        "variant": if std::env::var_os("FRIDICA_MUTANT_SKIP_CLAIM").is_some() { "mutant_skip_claim" } else { "original" },
++        "reports_per_pass": passes,
++        "board_calls": passes_board_calls,
++        "trace": trace,
++        "snapshot": snapshot,
++        "snapshot_reopened": snapshot_reopened,
++        "effects": committed,
++    });
++    if let Some(path) = std::env::var_os("RQ1_OUT") {
++        std::fs::write(path, serde_json::to_string_pretty(&out).unwrap()).unwrap();
++    }
++    println!("{}", serde_json::to_string(&out).unwrap());
++}
++
++// ---- CAV 2027 RQ1 pair C (local, not for upstream): two claims in one generation ----
++// Poll A claims (0, 1) and waits inside the board call. Poll B, a second watcher on
++// the same store, claims (0, 2), reads its page and commits. Then A's reply returns.
++// The correct build rejects A (its claim is no longer current). CAV_PAIR_C_PAGES:
++// "same" gives A and B the same page (PM-1 In Progress, idle 21 h, stalled);
++// "older" gives B a fresher page (PM-1 updated at the poll time, not stalled), so A
++// carries the older view. Mutant switches: FRIDICA_MUTANT_NO_SEQUENCE,
++// FRIDICA_MUTANT_NO_GENERATION, FRIDICA_MUTANT_SKIP_CLAIM (src/watch/mod.rs validate).
++struct PairC {
++    store: Store,
++    log: Arc<Mutex<Vec<Value>>>,
++    command: u64,
++    page: Vec<Value>,
++    gate: Option<(tokio::sync::Notify, tokio::sync::Notify)>,
++}
++async fn observe_c(store: &Store, action: &str, command: u64) -> Value {
++    let w = raw_watch(store).await;
++    let reports: i64 = store
++        .call(|c| Ok(c.query_row("SELECT count(*) FROM replay_events WHERE kind='jira_watch'", [], |r| r.get(0))?))
++        .await
++        .unwrap();
++    let asks: i64 = store
++        .call(|c| {
++            Ok(c.query_row(
++                &format!("SELECT count(*) FROM obligations WHERE session_id='{OWNED}' AND kind='ask' AND state='open'"),
++                [],
++                |r| r.get(0),
++            )?)
++        })
++        .await
++        .unwrap();
++    json!({
++        "action": action,
++        "command": command,
++        "gen": w["cursor"]["generation"].as_u64().unwrap_or(0),
++        "seq": w["cursor"]["sequence"].as_u64().unwrap_or(0),
++        "paused": w["paused"] == true,
++        "retired": w["done"] == true,
++        "reports": reports,
++        "open_asks": asks,
++        "stalled": w["stalled"].as_u64().unwrap_or(0),
++        "dump": cav_dump(store).await,
++    })
++}
++impl Board for PairC {
++    fn search<'a>(
++        &'a self,
++        _: &'a str,
++        queries: &'a [Query],
++    ) -> AdapterFuture<'a, anyhow::Result<Vec<watch::SearchResult>>> {
++        Box::pin(async move {
++            // The claim committed just before the request: record it.
++            let start = observe_c(&self.store, "Start", self.command).await;
++            self.log.lock().unwrap().push(start);
++            if let Some((entered, release)) = &self.gate {
++                entered.notify_one();
++                release.notified().await;
++            }
++            let mut pages = vec![
++                watch::SearchResult { issues: vec![], coverage: watch::PageCoverage::Complete };
++                queries.len()
++            ];
++            pages[0].issues = self.page.clone();
++            Ok(pages)
++        })
++    }
++}
++
++#[tokio::test]
++async fn cav_rq1_pair_c() {
++    let pages = std::env::var("CAV_PAIR_C_PAGES").unwrap_or_else(|_| "same".into());
++    let h = Harness::new().await;
++    let stalled = row("PM-1", "In Progress", Some(5.));
++    let mut fresh = row("PM-1", "In Progress", Some(5.));
++    // The harness clock is UPDATED + 21 h, 2026-12-14T13:14-0500.
++    fresh["fields"]["updated"] = json!("2026-12-14T13:14-0500");
++    let (page_a, page_b) = match pages.as_str() {
++        "same" => (vec![stalled.clone()], vec![stalled]),
++        "older" => (vec![stalled], vec![fresh]),
++        other => panic!("unknown CAV_PAIR_C_PAGES {other}"),
++    };
++    let log = Arc::new(Mutex::new(vec![observe_c(&h.store, "Init", 0).await]));
++    let board_a = Arc::new(PairC {
++        store: h.store.clone(),
++        log: log.clone(),
++        command: 1,
++        page: page_a,
++        gate: Some((tokio::sync::Notify::new(), tokio::sync::Notify::new())),
++    });
++    let board_b = Arc::new(PairC {
++        store: h.store.clone(),
++        log: log.clone(),
++        command: 2,
++        page: page_b,
++        gate: None,
++    });
++    let make = |board: Arc<PairC>| Watcher {
++        config: h.watcher.config.clone(),
++        store: h.watcher.store.clone(),
++        clock: h.watcher.clock.clone(),
++        board,
++    };
++    let (a, b) = (make(board_a.clone()), make(board_b.clone()));
++    let (mut sa, mut sb) = (Schedule::default(), Schedule::default());
++    let pass_a = a.pass(&mut sa);
++    tokio::pin!(pass_a);
++    let (entered, release) = board_a.gate.as_ref().unwrap();
++    tokio::select! {
++        _ = entered.notified() => {}
++        _ = &mut pass_a => panic!("poll A finished before reaching the board"),
++    }
++    let reports_b = b.pass(&mut sb).await.unwrap();
++    let o = observe_c(&h.store, "Finish", 2).await;
++    log.lock().unwrap().push(o);
++    release.notify_one();
++    let reports_a = pass_a.await.unwrap();
++    let o = observe_c(&h.store, "Finish", 1).await;
++    log.lock().unwrap().push(o);
++    let claims: Vec<Value> = effects(&h.store).await["replay_events"]
++        .as_array()
++        .unwrap()
++        .iter()
++        .filter(|e| e["kind"] == "jira_watch")
++        .map(|e| e["payload"]["claim"].clone())
++        .collect();
++    let obligations: Vec<String> = h
++        .store
++        .call(|c| {
++            let mut s = c.prepare("SELECT kind||':'||state||':'||summary FROM obligations ORDER BY rowid")?;
++            let rows = s.query_map([], |r| r.get(0))?.collect::<Result<Vec<String>, _>>()?;
++            Ok(rows)
++        })
++        .await
++        .unwrap();
++    let variant = ["FRIDICA_MUTANT_NO_SEQUENCE", "FRIDICA_MUTANT_NO_GENERATION", "FRIDICA_MUTANT_SKIP_CLAIM"]
++        .iter()
++        .filter(|v| std::env::var_os(v).is_some())
++        .map(|v| v.trim_start_matches("FRIDICA_MUTANT_").to_lowercase())
++        .collect::<Vec<_>>()
++        .join("+");
++    let out = json!({
++        "variant": if variant.is_empty() { "original".to_owned() } else { variant },
++        "pages": pages,
++        "reports_a": reports_a.len(),
++        "reports_b": reports_b.len(),
++        "trace": Value::Array(log.lock().unwrap().clone()),
++        "snapshot": raw_watch(&h.store).await,
++        "effects": effects(&h.store).await,
++        "committed_claims": claims,
++        "obligations": obligations,
++    });
++    if let Some(path) = std::env::var_os("RQ1_OUT") {
++        std::fs::write(path, serde_json::to_string_pretty(&out).unwrap()).unwrap();
++    }
++    println!("{}", serde_json::to_string(&out).unwrap());
++    assert_eq!(reports_b.len(), 1, "poll B must commit");
++}

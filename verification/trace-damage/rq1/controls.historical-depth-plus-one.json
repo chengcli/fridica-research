@@ -1,0 +1,943 @@
+{
+ "per_run": {
+  "Rq1AOriginal": {
+   "full_check": "acc",
+   "relabel": {
+    "total": 42,
+    "detected": 40,
+    "at_damage": 40,
+    "later": 0,
+    "earlier": 0
+   },
+   "corrupt": {
+    "total": 49,
+    "detected": 48,
+    "at_damage": 41,
+    "later": 7,
+    "earlier": 0
+   },
+   "swap": {
+    "total": 15,
+    "detected": 15,
+    "at_damage": 15,
+    "later": 0,
+    "earlier": 0
+   },
+   "drop": {
+    "total": 6,
+    "detected": 5,
+    "at_damage": 5,
+    "later": 0,
+    "earlier": 0
+   },
+   "prefix": {
+    "total": 5,
+    "detected": 0,
+    "at_damage": 0,
+    "later": 0,
+    "earlier": 0
+   }
+  },
+  "Rq1AMutant": {
+   "full_check": "rej@5",
+   "relabel": {
+    "total": 28,
+    "now_accepted": 0,
+    "rejected_elsewhere": 21
+   },
+   "corrupt": {
+    "total": 35,
+    "now_accepted": 1,
+    "rejected_elsewhere": 28
+   },
+   "swap": {
+    "total": 6,
+    "now_accepted": 0,
+    "rejected_elsewhere": 6
+   },
+   "drop": {
+    "total": 4,
+    "now_accepted": 1,
+    "rejected_elsewhere": 3
+   },
+   "prefix": {
+    "total": 3,
+    "now_accepted": 3,
+    "rejected_elsewhere": 0
+   }
+  },
+  "Rq1BOrig": {
+   "full_check": "acc",
+   "relabel": {
+    "total": 56,
+    "detected": 56,
+    "at_damage": 56,
+    "later": 0,
+    "earlier": 0
+   },
+   "corrupt": {
+    "total": 117,
+    "detected": 117,
+    "at_damage": 103,
+    "later": 14,
+    "earlier": 0
+   },
+   "swap": {
+    "total": 28,
+    "detected": 28,
+    "at_damage": 28,
+    "later": 0,
+    "earlier": 0
+   },
+   "drop": {
+    "total": 8,
+    "detected": 7,
+    "at_damage": 7,
+    "later": 0,
+    "earlier": 0
+   },
+   "prefix": {
+    "total": 7,
+    "detected": 0,
+    "at_damage": 0,
+    "later": 0,
+    "earlier": 0
+   }
+  },
+  "Rq1BM1": {
+   "full_check": "rej@6",
+   "relabel": {
+    "total": 70,
+    "now_accepted": 0,
+    "rejected_elsewhere": 28
+   },
+   "corrupt": {
+    "total": 143,
+    "now_accepted": 0,
+    "rejected_elsewhere": 65
+   },
+   "swap": {
+    "total": 45,
+    "now_accepted": 0,
+    "rejected_elsewhere": 31
+   },
+   "drop": {
+    "total": 10,
+    "now_accepted": 0,
+    "rejected_elsewhere": 4
+   },
+   "prefix": {
+    "total": 9,
+    "now_accepted": 4,
+    "rejected_elsewhere": 0
+   }
+  },
+  "Rq1BM2": {
+   "full_check": "acc",
+   "relabel": {
+    "total": 56,
+    "detected": 56,
+    "at_damage": 56,
+    "later": 0,
+    "earlier": 0
+   },
+   "corrupt": {
+    "total": 117,
+    "detected": 117,
+    "at_damage": 103,
+    "later": 14,
+    "earlier": 0
+   },
+   "swap": {
+    "total": 28,
+    "detected": 28,
+    "at_damage": 28,
+    "later": 0,
+    "earlier": 0
+   },
+   "drop": {
+    "total": 8,
+    "detected": 7,
+    "at_damage": 7,
+    "later": 0,
+    "earlier": 0
+   },
+   "prefix": {
+    "total": 7,
+    "detected": 0,
+    "at_damage": 0,
+    "later": 0,
+    "earlier": 0
+   }
+  },
+  "Rq1BM12": {
+   "full_check": "rej@6",
+   "relabel": {
+    "total": 56,
+    "now_accepted": 0,
+    "rejected_elsewhere": 28
+   },
+   "corrupt": {
+    "total": 117,
+    "now_accepted": 0,
+    "rejected_elsewhere": 65
+   },
+   "swap": {
+    "total": 28,
+    "now_accepted": 0,
+    "rejected_elsewhere": 22
+   },
+   "drop": {
+    "total": 8,
+    "now_accepted": 0,
+    "rejected_elsewhere": 4
+   },
+   "prefix": {
+    "total": 7,
+    "now_accepted": 4,
+    "rejected_elsewhere": 0
+   }
+  },
+  "Rq1ROrig": {
+   "full_check": "acc",
+   "relabel": {
+    "total": 70,
+    "detected": 70,
+    "at_damage": 70,
+    "later": 0,
+    "earlier": 0
+   },
+   "corrupt": {
+    "total": 143,
+    "detected": 143,
+    "at_damage": 129,
+    "later": 14,
+    "earlier": 0
+   },
+   "swap": {
+    "total": 45,
+    "detected": 45,
+    "at_damage": 45,
+    "later": 0,
+    "earlier": 0
+   },
+   "drop": {
+    "total": 10,
+    "detected": 9,
+    "at_damage": 9,
+    "later": 0,
+    "earlier": 0
+   },
+   "prefix": {
+    "total": 9,
+    "detected": 0,
+    "at_damage": 0,
+    "later": 0,
+    "earlier": 0
+   }
+  },
+  "Rq1RM1": {
+   "full_check": "acc",
+   "relabel": {
+    "total": 70,
+    "detected": 70,
+    "at_damage": 70,
+    "later": 0,
+    "earlier": 0
+   },
+   "corrupt": {
+    "total": 143,
+    "detected": 143,
+    "at_damage": 129,
+    "later": 14,
+    "earlier": 0
+   },
+   "swap": {
+    "total": 45,
+    "detected": 45,
+    "at_damage": 45,
+    "later": 0,
+    "earlier": 0
+   },
+   "drop": {
+    "total": 10,
+    "detected": 9,
+    "at_damage": 9,
+    "later": 0,
+    "earlier": 0
+   },
+   "prefix": {
+    "total": 9,
+    "detected": 0,
+    "at_damage": 0,
+    "later": 0,
+    "earlier": 0
+   }
+  },
+  "Rq1RM2": {
+   "full_check": "rej@7",
+   "relabel": {
+    "total": 56,
+    "now_accepted": 0,
+    "rejected_elsewhere": 35
+   },
+   "corrupt": {
+    "total": 117,
+    "now_accepted": 0,
+    "rejected_elsewhere": 79
+   },
+   "swap": {
+    "total": 28,
+    "now_accepted": 0,
+    "rejected_elsewhere": 25
+   },
+   "drop": {
+    "total": 8,
+    "now_accepted": 0,
+    "rejected_elsewhere": 5
+   },
+   "prefix": {
+    "total": 7,
+    "now_accepted": 5,
+    "rejected_elsewhere": 0
+   }
+  },
+  "Rq1RM12": {
+   "full_check": "rej@7",
+   "relabel": {
+    "total": 56,
+    "now_accepted": 0,
+    "rejected_elsewhere": 35
+   },
+   "corrupt": {
+    "total": 117,
+    "now_accepted": 0,
+    "rejected_elsewhere": 79
+   },
+   "swap": {
+    "total": 28,
+    "now_accepted": 0,
+    "rejected_elsewhere": 25
+   },
+   "drop": {
+    "total": 8,
+    "now_accepted": 0,
+    "rejected_elsewhere": 5
+   },
+   "prefix": {
+    "total": 7,
+    "now_accepted": 5,
+    "rejected_elsewhere": 0
+   }
+  },
+  "Rq1CSameOrig": {
+   "full_check": "acc",
+   "relabel": {
+    "total": 8,
+    "detected": 8,
+    "at_damage": 8,
+    "later": 0,
+    "earlier": 0
+   },
+   "corrupt": {
+    "total": 66,
+    "detected": 66,
+    "at_damage": 55,
+    "later": 11,
+    "earlier": 0
+   },
+   "swap": {
+    "total": 6,
+    "detected": 6,
+    "at_damage": 6,
+    "later": 0,
+    "earlier": 0
+   },
+   "drop": {
+    "total": 4,
+    "detected": 3,
+    "at_damage": 3,
+    "later": 0,
+    "earlier": 0
+   },
+   "prefix": {
+    "total": 3,
+    "detected": 0,
+    "at_damage": 0,
+    "later": 0,
+    "earlier": 0
+   }
+  },
+  "Rq1CSameNoSequence": {
+   "full_check": "rej@5",
+   "relabel": {
+    "total": 8,
+    "now_accepted": 0,
+    "rejected_elsewhere": 6
+   },
+   "corrupt": {
+    "total": 66,
+    "now_accepted": 1,
+    "rejected_elsewhere": 47
+   },
+   "swap": {
+    "total": 6,
+    "now_accepted": 0,
+    "rejected_elsewhere": 6
+   },
+   "drop": {
+    "total": 4,
+    "now_accepted": 1,
+    "rejected_elsewhere": 3
+   },
+   "prefix": {
+    "total": 3,
+    "now_accepted": 3,
+    "rejected_elsewhere": 0
+   }
+  },
+  "Rq1CSameNoGeneration": {
+   "full_check": "acc",
+   "relabel": {
+    "total": 8,
+    "detected": 8,
+    "at_damage": 8,
+    "later": 0,
+    "earlier": 0
+   },
+   "corrupt": {
+    "total": 66,
+    "detected": 66,
+    "at_damage": 55,
+    "later": 11,
+    "earlier": 0
+   },
+   "swap": {
+    "total": 6,
+    "detected": 6,
+    "at_damage": 6,
+    "later": 0,
+    "earlier": 0
+   },
+   "drop": {
+    "total": 4,
+    "detected": 3,
+    "at_damage": 3,
+    "later": 0,
+    "earlier": 0
+   },
+   "prefix": {
+    "total": 3,
+    "detected": 0,
+    "at_damage": 0,
+    "later": 0,
+    "earlier": 0
+   }
+  },
+  "Rq1CSameSkipClaim": {
+   "full_check": "rej@5",
+   "relabel": {
+    "total": 8,
+    "now_accepted": 0,
+    "rejected_elsewhere": 6
+   },
+   "corrupt": {
+    "total": 66,
+    "now_accepted": 1,
+    "rejected_elsewhere": 47
+   },
+   "swap": {
+    "total": 6,
+    "now_accepted": 0,
+    "rejected_elsewhere": 6
+   },
+   "drop": {
+    "total": 4,
+    "now_accepted": 1,
+    "rejected_elsewhere": 3
+   },
+   "prefix": {
+    "total": 3,
+    "now_accepted": 3,
+    "rejected_elsewhere": 0
+   }
+  },
+  "Rq1COlderOrig": {
+   "full_check": "acc",
+   "relabel": {
+    "total": 8,
+    "detected": 8,
+    "at_damage": 8,
+    "later": 0,
+    "earlier": 0
+   },
+   "corrupt": {
+    "total": 66,
+    "detected": 66,
+    "at_damage": 55,
+    "later": 11,
+    "earlier": 0
+   },
+   "swap": {
+    "total": 6,
+    "detected": 6,
+    "at_damage": 6,
+    "later": 0,
+    "earlier": 0
+   },
+   "drop": {
+    "total": 4,
+    "detected": 3,
+    "at_damage": 3,
+    "later": 0,
+    "earlier": 0
+   },
+   "prefix": {
+    "total": 3,
+    "detected": 0,
+    "at_damage": 0,
+    "later": 0,
+    "earlier": 0
+   }
+  },
+  "Rq1COlderNoSequence": {
+   "full_check": "rej@5",
+   "relabel": {
+    "total": 8,
+    "now_accepted": 0,
+    "rejected_elsewhere": 6
+   },
+   "corrupt": {
+    "total": 66,
+    "now_accepted": 1,
+    "rejected_elsewhere": 47
+   },
+   "swap": {
+    "total": 6,
+    "now_accepted": 0,
+    "rejected_elsewhere": 6
+   },
+   "drop": {
+    "total": 4,
+    "now_accepted": 1,
+    "rejected_elsewhere": 3
+   },
+   "prefix": {
+    "total": 3,
+    "now_accepted": 3,
+    "rejected_elsewhere": 0
+   }
+  },
+  "Rq1COlderNoGeneration": {
+   "full_check": "acc",
+   "relabel": {
+    "total": 8,
+    "detected": 8,
+    "at_damage": 8,
+    "later": 0,
+    "earlier": 0
+   },
+   "corrupt": {
+    "total": 66,
+    "detected": 66,
+    "at_damage": 55,
+    "later": 11,
+    "earlier": 0
+   },
+   "swap": {
+    "total": 6,
+    "detected": 6,
+    "at_damage": 6,
+    "later": 0,
+    "earlier": 0
+   },
+   "drop": {
+    "total": 4,
+    "detected": 3,
+    "at_damage": 3,
+    "later": 0,
+    "earlier": 0
+   },
+   "prefix": {
+    "total": 3,
+    "detected": 0,
+    "at_damage": 0,
+    "later": 0,
+    "earlier": 0
+   }
+  },
+  "Rq1COlderSkipClaim": {
+   "full_check": "rej@5",
+   "relabel": {
+    "total": 8,
+    "now_accepted": 0,
+    "rejected_elsewhere": 6
+   },
+   "corrupt": {
+    "total": 66,
+    "now_accepted": 1,
+    "rejected_elsewhere": 47
+   },
+   "swap": {
+    "total": 6,
+    "now_accepted": 0,
+    "rejected_elsewhere": 6
+   },
+   "drop": {
+    "total": 4,
+    "now_accepted": 1,
+    "rejected_elsewhere": 3
+   },
+   "prefix": {
+    "total": 3,
+    "now_accepted": 3,
+    "rejected_elsewhere": 0
+   }
+  }
+ },
+ "layered": {
+  "relabel/acc": {
+   "specs": 326,
+   "inconclusive": 326,
+   "rej": 0,
+   "acc": 0,
+   "err": 0
+  },
+  "relabel/rej": {
+   "specs": 298,
+   "inconclusive": 298,
+   "rej": 0,
+   "acc": 0,
+   "err": 0
+  },
+  "corrupt/acc": {
+   "specs": 833,
+   "inconclusive": 0,
+   "rej": 832,
+   "acc": 1,
+   "err": 0
+  },
+  "corrupt/rej": {
+   "specs": 793,
+   "inconclusive": 0,
+   "rej": 788,
+   "acc": 5,
+   "err": 0
+  },
+  "swap/acc": {
+   "specs": 185,
+   "inconclusive": 166,
+   "rej": 19,
+   "acc": 0,
+   "err": 0
+  },
+  "swap/rej": {
+   "specs": 159,
+   "inconclusive": 144,
+   "rej": 15,
+   "acc": 0,
+   "err": 0
+  },
+  "drop/acc": {
+   "specs": 58,
+   "inconclusive": 58,
+   "rej": 0,
+   "acc": 0,
+   "err": 0
+  },
+  "drop/rej": {
+   "specs": 54,
+   "inconclusive": 54,
+   "rej": 0,
+   "acc": 0,
+   "err": 0
+  },
+  "prefix/acc": {
+   "specs": 49,
+   "inconclusive": 49,
+   "rej": 0,
+   "acc": 0,
+   "err": 0
+  },
+  "prefix/rej": {
+   "specs": 45,
+   "inconclusive": 45,
+   "rej": 0,
+   "acc": 0,
+   "err": 0
+  }
+ },
+ "undetected": {
+  "Rq1AOriginal": {
+   "relabel": [
+    "relabel/5/FinishPartial",
+    "relabel/5/Restart"
+   ],
+   "corrupt": [
+    "corrupt/7/retired/FALSE"
+   ],
+   "swap": [],
+   "drop": [
+    "drop/7"
+   ],
+   "prefix": [
+    "prefix/2",
+    "prefix/3",
+    "prefix/4",
+    "prefix/5",
+    "prefix/6"
+   ]
+  },
+  "Rq1BOrig": {
+   "relabel": [],
+   "corrupt": [],
+   "swap": [],
+   "drop": [
+    "drop/9"
+   ],
+   "prefix": [
+    "prefix/2",
+    "prefix/3",
+    "prefix/4",
+    "prefix/5",
+    "prefix/6",
+    "prefix/7",
+    "prefix/8"
+   ]
+  },
+  "Rq1BM2": {
+   "relabel": [],
+   "corrupt": [],
+   "swap": [],
+   "drop": [
+    "drop/9"
+   ],
+   "prefix": [
+    "prefix/2",
+    "prefix/3",
+    "prefix/4",
+    "prefix/5",
+    "prefix/6",
+    "prefix/7",
+    "prefix/8"
+   ]
+  },
+  "Rq1ROrig": {
+   "relabel": [],
+   "corrupt": [],
+   "swap": [],
+   "drop": [
+    "drop/11"
+   ],
+   "prefix": [
+    "prefix/2",
+    "prefix/3",
+    "prefix/4",
+    "prefix/5",
+    "prefix/6",
+    "prefix/7",
+    "prefix/8",
+    "prefix/9",
+    "prefix/10"
+   ]
+  },
+  "Rq1RM1": {
+   "relabel": [],
+   "corrupt": [],
+   "swap": [],
+   "drop": [
+    "drop/11"
+   ],
+   "prefix": [
+    "prefix/2",
+    "prefix/3",
+    "prefix/4",
+    "prefix/5",
+    "prefix/6",
+    "prefix/7",
+    "prefix/8",
+    "prefix/9",
+    "prefix/10"
+   ]
+  },
+  "Rq1CSameOrig": {
+   "relabel": [],
+   "corrupt": [],
+   "swap": [],
+   "drop": [
+    "drop/5"
+   ],
+   "prefix": [
+    "prefix/2",
+    "prefix/3",
+    "prefix/4"
+   ]
+  },
+  "Rq1CSameNoGeneration": {
+   "relabel": [],
+   "corrupt": [],
+   "swap": [],
+   "drop": [
+    "drop/5"
+   ],
+   "prefix": [
+    "prefix/2",
+    "prefix/3",
+    "prefix/4"
+   ]
+  },
+  "Rq1COlderOrig": {
+   "relabel": [],
+   "corrupt": [],
+   "swap": [],
+   "drop": [
+    "drop/5"
+   ],
+   "prefix": [
+    "prefix/2",
+    "prefix/3",
+    "prefix/4"
+   ]
+  },
+  "Rq1COlderNoGeneration": {
+   "relabel": [],
+   "corrupt": [],
+   "swap": [],
+   "drop": [
+    "drop/5"
+   ],
+   "prefix": [
+    "prefix/2",
+    "prefix/3",
+    "prefix/4"
+   ]
+  }
+ },
+ "masking": {
+  "Rq1AMutant": {
+   "relabel": [],
+   "corrupt": [
+    "corrupt/5/retired/FALSE"
+   ],
+   "swap": [],
+   "drop": [
+    "drop/5"
+   ],
+   "prefix": [
+    "prefix/2",
+    "prefix/3",
+    "prefix/4"
+   ]
+  },
+  "Rq1BM1": {
+   "relabel": [],
+   "corrupt": [],
+   "swap": [],
+   "drop": [],
+   "prefix": [
+    "prefix/2",
+    "prefix/3",
+    "prefix/4",
+    "prefix/5"
+   ]
+  },
+  "Rq1BM12": {
+   "relabel": [],
+   "corrupt": [],
+   "swap": [],
+   "drop": [],
+   "prefix": [
+    "prefix/2",
+    "prefix/3",
+    "prefix/4",
+    "prefix/5"
+   ]
+  },
+  "Rq1RM2": {
+   "relabel": [],
+   "corrupt": [],
+   "swap": [],
+   "drop": [],
+   "prefix": [
+    "prefix/2",
+    "prefix/3",
+    "prefix/4",
+    "prefix/5",
+    "prefix/6"
+   ]
+  },
+  "Rq1RM12": {
+   "relabel": [],
+   "corrupt": [],
+   "swap": [],
+   "drop": [],
+   "prefix": [
+    "prefix/2",
+    "prefix/3",
+    "prefix/4",
+    "prefix/5",
+    "prefix/6"
+   ]
+  },
+  "Rq1CSameNoSequence": {
+   "relabel": [],
+   "corrupt": [
+    "corrupt/5/reports/1"
+   ],
+   "swap": [],
+   "drop": [
+    "drop/5"
+   ],
+   "prefix": [
+    "prefix/2",
+    "prefix/3",
+    "prefix/4"
+   ]
+  },
+  "Rq1CSameSkipClaim": {
+   "relabel": [],
+   "corrupt": [
+    "corrupt/5/reports/1"
+   ],
+   "swap": [],
+   "drop": [
+    "drop/5"
+   ],
+   "prefix": [
+    "prefix/2",
+    "prefix/3",
+    "prefix/4"
+   ]
+  },
+  "Rq1COlderNoSequence": {
+   "relabel": [],
+   "corrupt": [
+    "corrupt/5/reports/1"
+   ],
+   "swap": [],
+   "drop": [
+    "drop/5"
+   ],
+   "prefix": [
+    "prefix/2",
+    "prefix/3",
+    "prefix/4"
+   ]
+  },
+  "Rq1COlderSkipClaim": {
+   "relabel": [],
+   "corrupt": [
+    "corrupt/5/reports/1"
+   ],
+   "swap": [],
+   "drop": [
+    "drop/5"
+   ],
+   "prefix": [
+    "prefix/2",
+    "prefix/3",
+    "prefix/4"
+   ]
+  }
+ }
+}

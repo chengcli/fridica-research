@@ -1,0 +1,23 @@
+{
+  "base": "d35d35a9d75c7eff6cd97eae8511c7e825c34e73",
+  "original_recordings_compared": 18,
+  "byte_identical": 0,
+  "checker_input_equal": 18,
+  "only_added_fields": "trace[*].dump",
+  "comparison_before_placeholders": true,
+  "keepwake_required_for": [
+    "pair B m1",
+    "pair B m12"
+  ],
+  "exact_historical_version_established": false,
+  "patches": [
+    {
+      "file": "cav-trace-late-reply.patch",
+      "sha256": "89bb798f53453e37977eb35af648e9f90492001d90a4e14819d2ff892d61f882"
+    },
+    {
+      "file": "store-sqlite-0.5.1-drop-keepwake.patch",
+      "sha256": "e28ff08fdc78a8c16a5d3a9e79b45c9855d6d66ff3c5f82d40d53cb3d7625134"
+    }
+  ]
+}

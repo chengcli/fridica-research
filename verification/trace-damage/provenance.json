@@ -1,0 +1,282 @@
+[
+  {
+    "file": "rq1a_mutant.json",
+    "origin": "test",
+    "test": "cav_rq1_pair_a",
+    "evidence": [
+      "run_pair_a_d3.sh",
+      "run_pair_a_d3.log",
+      "tests/watch.rs:1326"
+    ],
+    "source_sha256": "c13b5699cef54b6257abfcacb68b066c68874903cda76c56e8ac9aa910cd9def",
+    "recording_sha256": "7ba7cd1b13cc834470b0eb4043e32810d7aeb05bf49e6990ef997ee828722df7"
+  },
+  {
+    "file": "rq1a_original.json",
+    "origin": "test",
+    "test": "cav_rq1_pair_a",
+    "evidence": [
+      "run_pair_a_d3.sh",
+      "run_pair_a_d3.log",
+      "tests/watch.rs:1326"
+    ],
+    "source_sha256": "c13b5699cef54b6257abfcacb68b066c68874903cda76c56e8ac9aa910cd9def",
+    "recording_sha256": "62da67ffe1e5eb2ab8a298f4d7d82743181ab1a14b7ec0fcfd4a9b4661507f90"
+  },
+  {
+    "file": "rq1b_m1.json",
+    "origin": "test",
+    "test": "cav_rq1_pair_b",
+    "evidence": [
+      "run_pair_b2_d3.sh",
+      "run_pair_b2_d3.log",
+      "tests/parent_compatibility.rs:1381"
+    ],
+    "source_sha256": "90fd7f6abb28e3980c813b4a62c19989eb7d7e1f76c402ea9f9bec050f063a91",
+    "recording_sha256": "96488144d6c78139e43bc94c904d73c7a896ececb97cf12f3cc357d65529fc7c"
+  },
+  {
+    "file": "rq1b_m12.json",
+    "origin": "test",
+    "test": "cav_rq1_pair_b",
+    "evidence": [
+      "run_pair_b2_d3.sh",
+      "run_pair_b2_d3.log",
+      "tests/parent_compatibility.rs:1381"
+    ],
+    "source_sha256": "90fd7f6abb28e3980c813b4a62c19989eb7d7e1f76c402ea9f9bec050f063a91",
+    "recording_sha256": "3a2043da8a93b3304af4beb76c1f7f09dccd3040fc67ffd683d0793a13afbc4d"
+  },
+  {
+    "file": "rq1b_m2.json",
+    "origin": "test",
+    "test": "cav_rq1_pair_b",
+    "evidence": [
+      "run_pair_b2_d3.sh",
+      "run_pair_b2_d3.log",
+      "tests/parent_compatibility.rs:1381"
+    ],
+    "source_sha256": "90fd7f6abb28e3980c813b4a62c19989eb7d7e1f76c402ea9f9bec050f063a91",
+    "recording_sha256": "0cd4a7be4ef260fdc08069db4939f723212efdb28e2ce0db7605bd63400fc2fc"
+  },
+  {
+    "file": "rq1b_orig.json",
+    "origin": "test",
+    "test": "cav_rq1_pair_b",
+    "evidence": [
+      "run_pair_b2_d3.sh",
+      "run_pair_b2_d3.log",
+      "tests/parent_compatibility.rs:1381"
+    ],
+    "source_sha256": "90fd7f6abb28e3980c813b4a62c19989eb7d7e1f76c402ea9f9bec050f063a91",
+    "recording_sha256": "0cd4a7be4ef260fdc08069db4939f723212efdb28e2ce0db7605bd63400fc2fc"
+  },
+  {
+    "file": "rq1r_m1.json",
+    "origin": "test",
+    "test": "cav_rq1_race_pause_after_claim",
+    "evidence": [
+      "run_race_d3.sh",
+      "run_race_d3.log",
+      "tests/parent_compatibility.rs:1524"
+    ],
+    "source_sha256": "90fd7f6abb28e3980c813b4a62c19989eb7d7e1f76c402ea9f9bec050f063a91",
+    "recording_sha256": "6f1ef44169de1f48a64260a5800558b2c09950092c5efe9ab33c296ef2f4a914"
+  },
+  {
+    "file": "rq1r_m12.json",
+    "origin": "test",
+    "test": "cav_rq1_race_pause_after_claim",
+    "evidence": [
+      "run_race_d3.sh",
+      "run_race_d3.log",
+      "tests/parent_compatibility.rs:1524"
+    ],
+    "source_sha256": "90fd7f6abb28e3980c813b4a62c19989eb7d7e1f76c402ea9f9bec050f063a91",
+    "recording_sha256": "56a5a4d7a9e391096b1ef3920476451b673e52f1e6e465a3a7b3cdfbdfe395f8"
+  },
+  {
+    "file": "rq1r_m2.json",
+    "origin": "test",
+    "test": "cav_rq1_race_pause_after_claim",
+    "evidence": [
+      "run_race_d3.sh",
+      "run_race_d3.log",
+      "tests/parent_compatibility.rs:1524"
+    ],
+    "source_sha256": "90fd7f6abb28e3980c813b4a62c19989eb7d7e1f76c402ea9f9bec050f063a91",
+    "recording_sha256": "56a5a4d7a9e391096b1ef3920476451b673e52f1e6e465a3a7b3cdfbdfe395f8"
+  },
+  {
+    "file": "rq1r_orig.json",
+    "origin": "test",
+    "test": "cav_rq1_race_pause_after_claim",
+    "evidence": [
+      "run_race_d3.sh",
+      "run_race_d3.log",
+      "tests/parent_compatibility.rs:1524"
+    ],
+    "source_sha256": "90fd7f6abb28e3980c813b4a62c19989eb7d7e1f76c402ea9f9bec050f063a91",
+    "recording_sha256": "6f1ef44169de1f48a64260a5800558b2c09950092c5efe9ab33c296ef2f4a914"
+  },
+  {
+    "file": "pair_c_older_no_generation.json",
+    "origin": "test",
+    "test": "cav_rq1_pair_c",
+    "evidence": [
+      "run_pair_c_d3.sh",
+      "run_pair_c_d3.log",
+      "tests/watch.rs:1454"
+    ],
+    "source_sha256": "c13b5699cef54b6257abfcacb68b066c68874903cda76c56e8ac9aa910cd9def",
+    "held_back": false,
+    "inclusion_basis": "Personal names and service URLs replaced consistently; remaining fixture definitions in pair-c-definitions.md",
+    "recording_sha256": "38f8cf93c90cca0656393e4b18a3dc8371eeb1a8f830c7dca05aecbb764eb103",
+    "placeholder_fields": [
+      "report.stalled[].assignee",
+      "obligations[]",
+      "snapshot.sprint",
+      "effects.replay_events[].payload.report.sprint"
+    ]
+  },
+  {
+    "file": "pair_c_older_no_sequence.json",
+    "origin": "test",
+    "test": "cav_rq1_pair_c",
+    "evidence": [
+      "run_pair_c_d3.sh",
+      "run_pair_c_d3.log",
+      "tests/watch.rs:1454"
+    ],
+    "source_sha256": "c13b5699cef54b6257abfcacb68b066c68874903cda76c56e8ac9aa910cd9def",
+    "held_back": false,
+    "inclusion_basis": "Personal names and service URLs replaced consistently; remaining fixture definitions in pair-c-definitions.md",
+    "recording_sha256": "0c55694cdb9fb1c710232b34d49a4b8c88ab09f9c49fdaee665c2fc5a5b661b5",
+    "placeholder_fields": [
+      "report.stalled[].assignee",
+      "obligations[]",
+      "snapshot.sprint",
+      "effects.replay_events[].payload.report.sprint"
+    ]
+  },
+  {
+    "file": "pair_c_older_orig.json",
+    "origin": "test",
+    "test": "cav_rq1_pair_c",
+    "evidence": [
+      "run_pair_c_d3.sh",
+      "run_pair_c_d3.log",
+      "tests/watch.rs:1454"
+    ],
+    "source_sha256": "c13b5699cef54b6257abfcacb68b066c68874903cda76c56e8ac9aa910cd9def",
+    "held_back": false,
+    "inclusion_basis": "Personal names and service URLs replaced consistently; remaining fixture definitions in pair-c-definitions.md",
+    "recording_sha256": "8bc05e2b4fe1bedd24d8f1132f67dc395caf8733b6044580af59a1b88cd872d7",
+    "placeholder_fields": [
+      "report.stalled[].assignee",
+      "obligations[]",
+      "snapshot.sprint",
+      "effects.replay_events[].payload.report.sprint"
+    ]
+  },
+  {
+    "file": "pair_c_older_skip_claim.json",
+    "origin": "test",
+    "test": "cav_rq1_pair_c",
+    "evidence": [
+      "run_pair_c_d3.sh",
+      "run_pair_c_d3.log",
+      "tests/watch.rs:1454"
+    ],
+    "source_sha256": "c13b5699cef54b6257abfcacb68b066c68874903cda76c56e8ac9aa910cd9def",
+    "held_back": false,
+    "inclusion_basis": "Personal names and service URLs replaced consistently; remaining fixture definitions in pair-c-definitions.md",
+    "recording_sha256": "675b8e3aeec5d11d3f46181afe73ae965f7dd81ed85f6117c10039bd5f1085b8",
+    "placeholder_fields": [
+      "report.stalled[].assignee",
+      "obligations[]",
+      "snapshot.sprint",
+      "effects.replay_events[].payload.report.sprint"
+    ]
+  },
+  {
+    "file": "pair_c_same_no_generation.json",
+    "origin": "test",
+    "test": "cav_rq1_pair_c",
+    "evidence": [
+      "run_pair_c_d3.sh",
+      "run_pair_c_d3.log",
+      "tests/watch.rs:1454"
+    ],
+    "source_sha256": "c13b5699cef54b6257abfcacb68b066c68874903cda76c56e8ac9aa910cd9def",
+    "held_back": false,
+    "inclusion_basis": "Personal names and service URLs replaced consistently; remaining fixture definitions in pair-c-definitions.md",
+    "recording_sha256": "7c728bb47bc858048d68faa0a97950d5d345a04173baab0a368531db7b135c72",
+    "placeholder_fields": [
+      "report.stalled[].assignee",
+      "obligations[]",
+      "snapshot.sprint",
+      "effects.replay_events[].payload.report.sprint"
+    ]
+  },
+  {
+    "file": "pair_c_same_no_sequence.json",
+    "origin": "test",
+    "test": "cav_rq1_pair_c",
+    "evidence": [
+      "run_pair_c_d3.sh",
+      "run_pair_c_d3.log",
+      "tests/watch.rs:1454"
+    ],
+    "source_sha256": "c13b5699cef54b6257abfcacb68b066c68874903cda76c56e8ac9aa910cd9def",
+    "held_back": false,
+    "inclusion_basis": "Personal names and service URLs replaced consistently; remaining fixture definitions in pair-c-definitions.md",
+    "recording_sha256": "d422ab110483705323eab33666220e8c5e395eee282b161847beaaaecc2c2e32",
+    "placeholder_fields": [
+      "report.stalled[].assignee",
+      "obligations[]",
+      "snapshot.sprint",
+      "effects.replay_events[].payload.report.sprint"
+    ]
+  },
+  {
+    "file": "pair_c_same_orig.json",
+    "origin": "test",
+    "test": "cav_rq1_pair_c",
+    "evidence": [
+      "run_pair_c_d3.sh",
+      "run_pair_c_d3.log",
+      "tests/watch.rs:1454"
+    ],
+    "source_sha256": "c13b5699cef54b6257abfcacb68b066c68874903cda76c56e8ac9aa910cd9def",
+    "held_back": false,
+    "inclusion_basis": "Personal names and service URLs replaced consistently; remaining fixture definitions in pair-c-definitions.md",
+    "recording_sha256": "ae5febf57c0c78eb6fbbe78b520499eec5db50d960fc8c0566d756424d2846de",
+    "placeholder_fields": [
+      "report.stalled[].assignee",
+      "obligations[]",
+      "snapshot.sprint",
+      "effects.replay_events[].payload.report.sprint"
+    ]
+  },
+  {
+    "file": "pair_c_same_skip_claim.json",
+    "origin": "test",
+    "test": "cav_rq1_pair_c",
+    "evidence": [
+      "run_pair_c_d3.sh",
+      "run_pair_c_d3.log",
+      "tests/watch.rs:1454"
+    ],
+    "source_sha256": "c13b5699cef54b6257abfcacb68b066c68874903cda76c56e8ac9aa910cd9def",
+    "held_back": false,
+    "inclusion_basis": "Personal names and service URLs replaced consistently; remaining fixture definitions in pair-c-definitions.md",
+    "recording_sha256": "180d1e5a3b6cb20d486c9e620cacc22a16caa4922504723fdb6154e788e7064b",
+    "placeholder_fields": [
+      "report.stalled[].assignee",
+      "obligations[]",
+      "snapshot.sprint",
+      "effects.replay_events[].payload.report.sprint"
+    ]
+  }
+]

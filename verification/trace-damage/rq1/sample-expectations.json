@@ -1,0 +1,266 @@
+[
+  {
+    "directory": "ablate",
+    "name": "Rq1AMutantXaction",
+    "model": "WatchWake",
+    "base": "Rq1AMutant",
+    "tag": "action",
+    "verdict": "rej@5",
+    "states": [
+      8,
+      8
+    ]
+  },
+  {
+    "directory": "ablate",
+    "name": "Rq1ROrigXtoken",
+    "model": "WatchWake",
+    "base": "Rq1ROrig",
+    "tag": "token",
+    "verdict": "acc",
+    "states": [
+      13,
+      13
+    ]
+  },
+  {
+    "directory": "ablate2",
+    "name": "Rq1AMutantXepochXaction",
+    "model": "WatchWake",
+    "base": "Rq1AMutant",
+    "tag": "epoch+action",
+    "verdict": "rej@5",
+    "states": [
+      8,
+      8
+    ]
+  },
+  {
+    "directory": "ablate2",
+    "name": "Rq1ROrigXtokenXcrash",
+    "model": "WatchWake",
+    "base": "Rq1ROrig",
+    "tag": "token+crash",
+    "verdict": "acc",
+    "states": [
+      13,
+      13
+    ]
+  },
+  {
+    "directory": "ablate3",
+    "name": "Rq1AMutantXallfields",
+    "model": "WatchWake",
+    "base": "Rq1AMutant",
+    "tag": "allfields",
+    "verdict": "acc",
+    "states": [
+      9,
+      9
+    ]
+  },
+  {
+    "directory": "ablate3",
+    "name": "Rq1ROrigXeverything",
+    "model": "WatchWake",
+    "base": "Rq1ROrig",
+    "tag": "everything",
+    "verdict": "acc",
+    "states": [
+      617,
+      345
+    ]
+  },
+  {
+    "directory": "controls",
+    "name": "Rq1AMutantK0",
+    "model": "WatchWake",
+    "base": "Rq1AMutant",
+    "tag": "relabel/2/Toggle",
+    "verdict": "rej@2",
+    "states": [
+      2,
+      2
+    ]
+  },
+  {
+    "directory": "controls",
+    "name": "Rq1AMutantK28",
+    "model": "WatchWake",
+    "base": "Rq1AMutant",
+    "tag": "corrupt/1/epoch/1",
+    "verdict": "rej@1",
+    "states": [
+      0,
+      0
+    ]
+  },
+  {
+    "directory": "controls",
+    "name": "Rq1AMutantK62",
+    "model": "WatchWake",
+    "base": "Rq1AMutant",
+    "tag": "corrupt/5/retired/FALSE",
+    "verdict": "acc",
+    "states": [
+      9,
+      9
+    ]
+  },
+  {
+    "directory": "controls",
+    "name": "Rq1AMutantK63",
+    "model": "WatchWake",
+    "base": "Rq1AMutant",
+    "tag": "swap/2/3",
+    "verdict": "rej@2",
+    "states": [
+      2,
+      2
+    ]
+  },
+  {
+    "directory": "controls",
+    "name": "Rq1AMutantK69",
+    "model": "WatchWake",
+    "base": "Rq1AMutant",
+    "tag": "drop/2",
+    "verdict": "rej@2",
+    "states": [
+      2,
+      2
+    ]
+  },
+  {
+    "directory": "controls",
+    "name": "Rq1AMutantK73",
+    "model": "WatchWake",
+    "base": "Rq1AMutant",
+    "tag": "prefix/2",
+    "verdict": "acc",
+    "states": [
+      3,
+      3
+    ]
+  },
+  {
+    "directory": "controls",
+    "name": "Rq1AOriginalK90",
+    "model": "WatchWake",
+    "base": "Rq1AOriginal",
+    "tag": "corrupt/7/retired/FALSE",
+    "verdict": "acc",
+    "states": [
+      13,
+      13
+    ]
+  },
+  {
+    "directory": "controls",
+    "name": "Rq1COlderNoSequenceK64",
+    "model": "WatchClaims",
+    "base": "Rq1COlderNoSequence",
+    "tag": "corrupt/5/reports/1",
+    "verdict": "acc",
+    "states": [
+      8,
+      8
+    ]
+  },
+  {
+    "directory": "controls",
+    "name": "Rq1COlderSkipClaimK64",
+    "model": "WatchClaims",
+    "base": "Rq1COlderSkipClaim",
+    "tag": "corrupt/5/reports/1",
+    "verdict": "acc",
+    "states": [
+      8,
+      8
+    ]
+  },
+  {
+    "directory": "controls",
+    "name": "Rq1CSameNoSequenceK64",
+    "model": "WatchClaims",
+    "base": "Rq1CSameNoSequence",
+    "tag": "corrupt/5/reports/1",
+    "verdict": "acc",
+    "states": [
+      8,
+      8
+    ]
+  },
+  {
+    "directory": "controls",
+    "name": "Rq1CSameSkipClaimK64",
+    "model": "WatchClaims",
+    "base": "Rq1CSameSkipClaim",
+    "tag": "corrupt/5/reports/1",
+    "verdict": "acc",
+    "states": [
+      8,
+      8
+    ]
+  },
+  {
+    "directory": "controls",
+    "name": "Rq1ROrigK257",
+    "model": "WatchWake",
+    "base": "Rq1ROrig",
+    "tag": "swap/10/11",
+    "verdict": "rej@10",
+    "states": [
+      11,
+      11
+    ]
+  },
+  {
+    "directory": "controls",
+    "name": "Rq1ROrigK267",
+    "model": "WatchWake",
+    "base": "Rq1ROrig",
+    "tag": "drop/11",
+    "verdict": "acc",
+    "states": [
+      12,
+      12
+    ]
+  },
+  {
+    "directory": "controls",
+    "name": "Rq1ROrigK276",
+    "model": "WatchWake",
+    "base": "Rq1ROrig",
+    "tag": "prefix/10",
+    "verdict": "acc",
+    "states": [
+      12,
+      12
+    ]
+  },
+  {
+    "directory": "controls",
+    "name": "Rq1ROrigK9",
+    "model": "WatchWake",
+    "base": "Rq1ROrig",
+    "tag": "relabel/3/FinishPartial",
+    "verdict": "rej@3",
+    "states": [
+      4,
+      4
+    ]
+  },
+  {
+    "directory": "controls",
+    "name": "Rq1ROrigK99",
+    "model": "WatchWake",
+    "base": "Rq1ROrig",
+    "tag": "corrupt/3/poll/0",
+    "verdict": "rej@3",
+    "states": [
+      4,
+      4
+    ]
+  }
+]

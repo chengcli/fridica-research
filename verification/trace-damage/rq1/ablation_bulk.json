@@ -1,0 +1,110 @@
+{
+ "Rq1AMutant": {
+  "_model": "WatchWake",
+  "_dir": "gen3",
+  "allfields": "acc",
+  "everything": "acc"
+ },
+ "Rq1AOriginal": {
+  "_model": "WatchWake",
+  "_dir": "gen3",
+  "allfields": "acc",
+  "everything": "acc"
+ },
+ "Rq1BM1": {
+  "_model": "WatchWake",
+  "_dir": "gen4",
+  "allfields": "rej@6",
+  "everything": "acc"
+ },
+ "Rq1BM12": {
+  "_model": "WatchWake",
+  "_dir": "gen4",
+  "allfields": "rej@6",
+  "everything": "acc"
+ },
+ "Rq1BM2": {
+  "_model": "WatchWake",
+  "_dir": "gen4",
+  "allfields": "acc",
+  "everything": "acc"
+ },
+ "Rq1BOrig": {
+  "_model": "WatchWake",
+  "_dir": "gen4",
+  "allfields": "acc",
+  "everything": "acc"
+ },
+ "Rq1RM1": {
+  "_model": "WatchWake",
+  "_dir": "gen5",
+  "allfields": "acc",
+  "everything": "acc"
+ },
+ "Rq1RM12": {
+  "_model": "WatchWake",
+  "_dir": "gen5",
+  "allfields": "acc",
+  "everything": "acc"
+ },
+ "Rq1RM2": {
+  "_model": "WatchWake",
+  "_dir": "gen5",
+  "allfields": "acc",
+  "everything": "acc"
+ },
+ "Rq1ROrig": {
+  "_model": "WatchWake",
+  "_dir": "gen5",
+  "allfields": "acc",
+  "everything": "acc"
+ },
+ "Rq1COlderNoGeneration": {
+  "_model": "WatchClaims",
+  "_dir": "gen6",
+  "allfields": "acc",
+  "everything": "acc"
+ },
+ "Rq1COlderNoSequence": {
+  "_model": "WatchClaims",
+  "_dir": "gen6",
+  "allfields": "acc",
+  "everything": "acc"
+ },
+ "Rq1COlderOrig": {
+  "_model": "WatchClaims",
+  "_dir": "gen6",
+  "allfields": "acc",
+  "everything": "acc"
+ },
+ "Rq1COlderSkipClaim": {
+  "_model": "WatchClaims",
+  "_dir": "gen6",
+  "allfields": "acc",
+  "everything": "acc"
+ },
+ "Rq1CSameNoGeneration": {
+  "_model": "WatchClaims",
+  "_dir": "gen6",
+  "allfields": "acc",
+  "everything": "acc"
+ },
+ "Rq1CSameNoSequence": {
+  "_model": "WatchClaims",
+  "_dir": "gen6",
+  "allfields": "acc",
+  "everything": "acc"
+ },
+ "Rq1CSameOrig": {
+  "_model": "WatchClaims",
+  "_dir": "gen6",
+  "allfields": "acc",
+  "everything": "acc"
+ },
+ "Rq1CSameSkipClaim": {
+  "_model": "WatchClaims",
+  "_dir": "gen6",
+  "allfields": "acc",
+  "everything": "acc"
+ }
+}

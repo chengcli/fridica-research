@@ -204,12 +204,17 @@ def poll_cases():
 
 def poll_cycle(out, resets, progress):
     """Check the closing edge too. B must be pending in every state."""
-    states = re.findall(r'^State (\d+): <(\w+).*?>\n/\\ pending = \{(?:"A", )?"B"\}$', out, re.M)
+    states = re.findall(
+        r'^State (\d+): <(\w+).*?>\n/\\ pending = \{("A", )?"B"\}\n'
+        r'/\\ phase = "(idle|busy|down)"\n/\\ cursor = "([AB])"$',
+        out, re.M,
+    )
     (back,) = re.findall(r"^Back to state (\d+): <(\w+)", out, re.M)
     start = int(back[0]) - 1
-    if not 0 <= start < len(states) or states[0][1] != "Initial" or [int(i) for i, _ in states] != list(range(1, out.count("State ") + 1)):
+    if not 0 <= start < len(states) or states[0][1] != "Initial" or [int(s[0]) for s in states] != list(range(1, out.count("State ") + 1)):
         raise ValueError("incomplete poll trace or B served")
-    actions = [action for _, action in states[1:]] + [back[1]]
+    observed = [(phase, bool(a), cursor) for _, _, a, phase, cursor in states]
+    actions = [s[1] for s in states[1:]] + [back[1]]
     cycle = actions[start:]
     # Replay the prefix and closing edge with B always pending. Committing
     # when A is absent or the cursor points at B would have served B.
@@ -232,6 +237,8 @@ def poll_cycle(out, resets, progress):
         else:
             raise ValueError("unexpected poll action")
         visited.append(state)
+    if observed != visited[:-1]:
+        raise ValueError("poll states disagree with replay")
     if state != visited[start] or "Start" not in cycle:
         raise ValueError("poll cycle did not close or made no attempt")
     if "Reset" in cycle and resets != "unrestricted":

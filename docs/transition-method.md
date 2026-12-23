@@ -223,9 +223,10 @@ forces a return from each down state and a start from idle. With finitely
 many interruptions, eventually a busy poll must commit. Alternatively,
 strong fairness forces commits if busy states recur infinitely often.
 In either case at most one other commit can precede B on this ring.
-These are sufficient premises for this model. The result depends on
-freezing selection during a poll. It gives no time bound, production
-fairness guarantee or new general recovery theorem.
+These are sufficient premises for this model. We freeze selection
+during each poll. The comparison does not establish whether that
+restriction is necessary. It gives no time bound, production fairness
+guarantee or new general recovery theorem.
 
 ### Can every finite prefix continue fairly?
 

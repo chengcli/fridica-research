@@ -1,0 +1,21 @@
+--- a/src/unit/attention.rs
++++ b/src/unit/attention.rs
+@@ -48,10 +48,17 @@
+         Ok(self.0.last_insert_rowid())
+     }
+     fn claim_next(&mut self, session: &str, now: f64) -> Result<Option<InboxItem>> {
++        // CAV 2027 experiment (local only): the mutant drops the active-thread
++        // condition for due wakes, as in fridica-store-sqlite 0.4.0.
++        let ready = if std::env::var_os("FRIDICA_MUTANT_DROP_KEEPWAKE").is_some() {
++            "state='pending' AND not_before<=?"
++        } else {
++            READY
++        };
+         let item = self
+             .0
+             .prepare_cached(&format!(
+-                "SELECT id,kind FROM thread_inbox WHERE session_id=? AND {READY}
++                "SELECT id,kind FROM thread_inbox WHERE session_id=? AND {ready}
+              AND NOT EXISTS(SELECT 1 FROM thread_inbox busy
+                 WHERE busy.session_id=thread_inbox.session_id AND busy.state='processing')
+              ORDER BY id LIMIT 1"

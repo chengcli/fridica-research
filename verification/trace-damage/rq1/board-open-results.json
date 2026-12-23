@@ -1,0 +1,30 @@
+{
+  "runs": [
+    {
+      "case": "Rq1AOriginalBoardKnownControl",
+      "damaged": false,
+      "boardOpen_at_7": false,
+      "verdict": "acc",
+      "states": [
+        13,
+        13
+      ],
+      "returncode": 12,
+      "seconds": 0.564
+    },
+    {
+      "case": "Rq1AOriginalBoardKnownDamaged",
+      "damaged": true,
+      "boardOpen_at_7": false,
+      "verdict": "rej@7",
+      "states": [
+        12,
+        12
+      ],
+      "returncode": 0,
+      "seconds": 0.564
+    }
+  ],
+  "control_accepted": true,
+  "damaged_rejected": true
+}

@@ -1,0 +1,185 @@
+{
+  "committed_claims": [
+    {
+      "generation": 0,
+      "sequence": 2
+    }
+  ],
+  "effects": {
+    "health_events": [],
+    "replay_events": [
+      {
+        "kind": "intake",
+        "payload": {
+          "grace": 900.0,
+          "message": {
+            "attachments": [],
+            "channel": "CROOM",
+            "event_id": "e1",
+            "meta": null,
+            "sender": "UOWNER",
+            "source": "socket",
+            "text": "Campaign",
+            "thread_ts": null,
+            "ts": "100.1",
+            "workspace": "TTEAM"
+          },
+          "obligation_id": "o1",
+          "owner": "UOWNER"
+        },
+        "seq": 1
+      },
+      {
+        "kind": "intake",
+        "payload": {
+          "grace": 900.0,
+          "message": {
+            "attachments": [],
+            "channel": "CROOM",
+            "event_id": "e2",
+            "meta": null,
+            "sender": "UALICE",
+            "source": "socket",
+            "text": "Campaign",
+            "thread_ts": null,
+            "ts": "100.2",
+            "workspace": "TTEAM"
+          },
+          "obligation_id": "o2",
+          "owner": "UOWNER"
+        },
+        "seq": 2
+      },
+      {
+        "kind": "jira_watch",
+        "payload": {
+          "ask": "watch:TTEAM:CROOM:100.1:1797272040000",
+          "claim": {
+            "generation": 0,
+            "sequence": 2
+          },
+          "report": {
+            "done": false,
+            "hours_per_point": 2.0,
+            "in_progress": 1,
+            "open": 1,
+            "progress": [],
+            "samples": 0,
+            "sprint": "https://service-01.example.invalid/issues/?jql=sprint%20%3D%207",
+            "stalled": [
+              {
+                "allowance_hours": 10.0,
+                "assignee": "Fixture Person 01",
+                "estimated": true,
+                "idle_hours": 21.0,
+                "key": "PM-1",
+                "points": 5.0,
+                "priority": "Medium",
+                "priority_weight": 0.5,
+                "report": 1,
+                "status": "In Progress",
+                "summary": "Work on PM-1",
+                "updated": "2026-12-13T16:14-0500"
+              }
+            ]
+          },
+          "session": "TTEAM:CROOM:100.1",
+          "withdrawn": 0
+        },
+        "seq": 3
+      }
+    ]
+  },
+  "obligations": [
+    "ask:open:Jira watcher: 1 issue in progress with no Jira activity for far longer than its story points allow: PM-1 (In Progress, Medium ×0.5, 5 pts, Fixture Person 01) idle 21 h, allowance 10 h"
+  ],
+  "pages": "same",
+  "reports_a": 0,
+  "reports_b": 1,
+  "snapshot": {
+    "alerted": [
+      {
+        "ask": "watch:TTEAM:CROOM:100.1:1797272040000",
+        "interval": 2,
+        "key": "PM-1",
+        "reports": 1,
+        "updated": "2026-12-13T16:14-0500"
+      }
+    ],
+    "asks": [
+      "watch:TTEAM:CROOM:100.1:1797272040000"
+    ],
+    "cursor": {
+      "generation": 0,
+      "sequence": 2
+    },
+    "hours_per_point": 2.0,
+    "in_progress": 1,
+    "last_poll": 1797272040.0,
+    "next_due": 1797273840.0,
+    "open": 1,
+    "progress": [],
+    "rulings": [],
+    "samples": 0,
+    "sprint": "https://service-01.example.invalid/issues/?jql=sprint%20%3D%207",
+    "stalled": 1
+  },
+  "trace": [
+    {
+      "action": "Init",
+      "command": 0,
+      "gen": 0,
+      "open_asks": 0,
+      "paused": false,
+      "reports": 0,
+      "retired": false,
+      "seq": 0,
+      "stalled": 0
+    },
+    {
+      "action": "Start",
+      "command": 1,
+      "gen": 0,
+      "open_asks": 0,
+      "paused": false,
+      "reports": 0,
+      "retired": false,
+      "seq": 1,
+      "stalled": 0
+    },
+    {
+      "action": "Start",
+      "command": 2,
+      "gen": 0,
+      "open_asks": 0,
+      "paused": false,
+      "reports": 0,
+      "retired": false,
+      "seq": 2,
+      "stalled": 0
+    },
+    {
+      "action": "Finish",
+      "command": 2,
+      "gen": 0,
+      "open_asks": 1,
+      "paused": false,
+      "reports": 1,
+      "retired": false,
+      "seq": 2,
+      "stalled": 1
+    },
+    {
+      "action": "Finish",
+      "command": 1,
+      "gen": 0,
+      "open_asks": 1,
+      "paused": false,
+      "reports": 1,
+      "retired": false,
+      "seq": 2,
+      "stalled": 1
+    }
+  ],
+  "variant": "no_generation"
+}

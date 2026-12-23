@@ -1,0 +1,146 @@
+[
+  {
+    "trace": "Rq1AOriginal",
+    "kind": "corrupt",
+    "field": "at_damage",
+    "saved": 41,
+    "proposed": 48,
+    "reason": "Initial observation is numbered 1; zero-initial-state rejections were previously classified at 2 from TLC depth+1."
+  },
+  {
+    "trace": "Rq1AOriginal",
+    "kind": "corrupt",
+    "field": "later",
+    "saved": 7,
+    "proposed": 0,
+    "reason": "Initial observation is numbered 1; zero-initial-state rejections were previously classified at 2 from TLC depth+1."
+  },
+  {
+    "trace": "Rq1BOrig",
+    "kind": "corrupt",
+    "field": "at_damage",
+    "saved": 103,
+    "proposed": 116,
+    "reason": "Initial observation is numbered 1; zero-initial-state rejections were previously classified at 2 from TLC depth+1."
+  },
+  {
+    "trace": "Rq1BOrig",
+    "kind": "corrupt",
+    "field": "later",
+    "saved": 14,
+    "proposed": 1,
+    "reason": "Initial observation is numbered 1; zero-initial-state rejections were previously classified at 2 from TLC depth+1."
+  },
+  {
+    "trace": "Rq1BM2",
+    "kind": "corrupt",
+    "field": "at_damage",
+    "saved": 103,
+    "proposed": 116,
+    "reason": "Initial observation is numbered 1; zero-initial-state rejections were previously classified at 2 from TLC depth+1."
+  },
+  {
+    "trace": "Rq1BM2",
+    "kind": "corrupt",
+    "field": "later",
+    "saved": 14,
+    "proposed": 1,
+    "reason": "Initial observation is numbered 1; zero-initial-state rejections were previously classified at 2 from TLC depth+1."
+  },
+  {
+    "trace": "Rq1ROrig",
+    "kind": "corrupt",
+    "field": "at_damage",
+    "saved": 129,
+    "proposed": 142,
+    "reason": "Initial observation is numbered 1; zero-initial-state rejections were previously classified at 2 from TLC depth+1."
+  },
+  {
+    "trace": "Rq1ROrig",
+    "kind": "corrupt",
+    "field": "later",
+    "saved": 14,
+    "proposed": 1,
+    "reason": "Initial observation is numbered 1; zero-initial-state rejections were previously classified at 2 from TLC depth+1."
+  },
+  {
+    "trace": "Rq1RM1",
+    "kind": "corrupt",
+    "field": "at_damage",
+    "saved": 129,
+    "proposed": 142,
+    "reason": "Initial observation is numbered 1; zero-initial-state rejections were previously classified at 2 from TLC depth+1."
+  },
+  {
+    "trace": "Rq1RM1",
+    "kind": "corrupt",
+    "field": "later",
+    "saved": 14,
+    "proposed": 1,
+    "reason": "Initial observation is numbered 1; zero-initial-state rejections were previously classified at 2 from TLC depth+1."
+  },
+  {
+    "trace": "Rq1CSameOrig",
+    "kind": "corrupt",
+    "field": "at_damage",
+    "saved": 55,
+    "proposed": 65,
+    "reason": "Initial observation is numbered 1; zero-initial-state rejections were previously classified at 2 from TLC depth+1."
+  },
+  {
+    "trace": "Rq1CSameOrig",
+    "kind": "corrupt",
+    "field": "later",
+    "saved": 11,
+    "proposed": 1,
+    "reason": "Initial observation is numbered 1; zero-initial-state rejections were previously classified at 2 from TLC depth+1."
+  },
+  {
+    "trace": "Rq1CSameNoGeneration",
+    "kind": "corrupt",
+    "field": "at_damage",
+    "saved": 55,
+    "proposed": 65,
+    "reason": "Initial observation is numbered 1; zero-initial-state rejections were previously classified at 2 from TLC depth+1."
+  },
+  {
+    "trace": "Rq1CSameNoGeneration",
+    "kind": "corrupt",
+    "field": "later",
+    "saved": 11,
+    "proposed": 1,
+    "reason": "Initial observation is numbered 1; zero-initial-state rejections were previously classified at 2 from TLC depth+1."
+  },
+  {
+    "trace": "Rq1COlderOrig",
+    "kind": "corrupt",
+    "field": "at_damage",
+    "saved": 55,
+    "proposed": 65,
+    "reason": "Initial observation is numbered 1; zero-initial-state rejections were previously classified at 2 from TLC depth+1."
+  },
+  {
+    "trace": "Rq1COlderOrig",
+    "kind": "corrupt",
+    "field": "later",
+    "saved": 11,
+    "proposed": 1,
+    "reason": "Initial observation is numbered 1; zero-initial-state rejections were previously classified at 2 from TLC depth+1."
+  },
+  {
+    "trace": "Rq1COlderNoGeneration",
+    "kind": "corrupt",
+    "field": "at_damage",
+    "saved": 55,
+    "proposed": 65,
+    "reason": "Initial observation is numbered 1; zero-initial-state rejections were previously classified at 2 from TLC depth+1."
+  },
+  {
+    "trace": "Rq1COlderNoGeneration",
+    "kind": "corrupt",
+    "field": "later",
+    "saved": 11,
+    "proposed": 1,
+    "reason": "Initial observation is numbered 1; zero-initial-state rejections were previously classified at 2 from TLC depth+1."
+  }
+]

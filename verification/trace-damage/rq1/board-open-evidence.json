@@ -1,0 +1,22 @@
+{
+  "recording": "rq1/pair_a_original.json",
+  "recording_sha256": "c93fc1b295098d0c29d8a97224d6429c82675210bf2da11f7c4e7aa2aae9c190",
+  "event": 7,
+  "recording_evidence": {
+    "trace_index": 6,
+    "events_so_far": 3,
+    "report_open": 0,
+    "report_done": true
+  },
+  "boardOpen": false,
+  "interpretation": "At this complete-board reply, no issue is open. boardOpen denotes whether any issue remains open.",
+  "public_source_commit": "d35d35a9d75c7eff6cd97eae8511c7e825c34e73",
+  "public_source": [
+    "src/watch/mod.rs:277-282 (counts open issues)",
+    "src/watch/mod.rs:334-343 (records open and done)",
+    "src/watch/stall.rs:155-156 (Done is not open)"
+  ],
+  "test_snapshot_source": "tests/watch.rs:1273-1278 (every PairA reply is complete and Done-only); tests/watch.rs:1345-1348 (Finish observes committed report count)",
+  "test_snapshot_sha256": "c13b5699cef54b6257abfcacb68b066c68874903cda76c56e8ac9aa910cd9def",
+  "test_snapshot_limit": "Custom recorder is supplied by the recorder patch; equal checker input does not establish the exact historical recorder version. Recorded report independently supplies the actual open count."
+}

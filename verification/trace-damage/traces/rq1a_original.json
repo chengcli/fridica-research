@@ -1,0 +1,67 @@
+[
+ {
+  "action": "Init",
+  "epoch": 0,
+  "last_poll": false,
+  "paused": false,
+  "poll": 3,
+  "retired": false,
+  "sequence": 0
+ },
+ {
+  "action": "Start",
+  "epoch": 0,
+  "last_poll": false,
+  "paused": false,
+  "poll": 0,
+  "retired": false,
+  "sequence": 1
+ },
+ {
+  "action": "Toggle",
+  "epoch": 1,
+  "last_poll": false,
+  "paused": true,
+  "poll": 0,
+  "retired": false,
+  "sequence": 0
+ },
+ {
+  "action": "Toggle",
+  "epoch": 2,
+  "last_poll": false,
+  "paused": false,
+  "poll": 0,
+  "retired": false,
+  "sequence": 0
+ },
+ {
+  "action": "Finish",
+  "epoch": 2,
+  "events_so_far": 2,
+  "last_poll": false,
+  "paused": false,
+  "poll": 3,
+  "retired": false,
+  "sequence": 0
+ },
+ {
+  "action": "Start",
+  "epoch": 2,
+  "last_poll": false,
+  "paused": false,
+  "poll": 2,
+  "retired": false,
+  "sequence": 1
+ },
+ {
+  "action": "Finish",
+  "epoch": 2,
+  "events_so_far": 3,
+  "last_poll": true,
+  "paused": false,
+  "poll": 3,
+  "retired": true,
+  "sequence": 1
+ }
+]

@@ -1,0 +1,92 @@
+[
+ {
+  "epoch": 0,
+  "paused": false,
+  "poll": 3,
+  "retired": false,
+  "due": "none",
+  "token": "none",
+  "crash": 0,
+  "action": "Init"
+ },
+ {
+  "epoch": 0,
+  "paused": false,
+  "poll": 0,
+  "retired": false,
+  "due": "none",
+  "token": "none",
+  "crash": 0,
+  "action": "Start"
+ },
+ {
+  "epoch": 0,
+  "paused": false,
+  "poll": 3,
+  "retired": false,
+  "due": "open",
+  "token": "none",
+  "crash": 0,
+  "action": "Finish"
+ },
+ {
+  "epoch": 0,
+  "paused": false,
+  "poll": 3,
+  "retired": false,
+  "due": "open",
+  "token": "queued",
+  "crash": 0,
+  "action": "Sweep"
+ },
+ {
+  "epoch": 0,
+  "paused": false,
+  "poll": 3,
+  "retired": false,
+  "due": "open",
+  "token": "claimed",
+  "crash": 0,
+  "action": "Claim"
+ },
+ {
+  "epoch": 1,
+  "paused": true,
+  "poll": 3,
+  "retired": false,
+  "due": "open",
+  "token": "claimed",
+  "crash": 0,
+  "action": "Toggle"
+ },
+ {
+  "epoch": 1,
+  "paused": true,
+  "poll": 3,
+  "retired": false,
+  "due": "open",
+  "token": "spent",
+  "crash": 0,
+  "action": "Settle"
+ },
+ {
+  "epoch": 2,
+  "paused": false,
+  "poll": 3,
+  "retired": false,
+  "due": "open",
+  "token": "spent",
+  "crash": 0,
+  "action": "Toggle"
+ },
+ {
+  "epoch": 2,
+  "paused": false,
+  "poll": 3,
+  "retired": false,
+  "due": "open",
+  "token": "spent",
+  "crash": 1,
+  "action": "Restart"
+ }
+]

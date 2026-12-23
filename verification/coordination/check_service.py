@@ -189,6 +189,7 @@ def check(jar, fridica_root=None):
     report["reset_fairness"] = {name: outcome(run(jar, "DutyService", source, cfg), name, fail) for name, source, cfg, fail in reset_fairness_cases(model, config)}
     report["eligibility"] = eligibility(jar, model, config)
     report["fair_extensions"] = fair_extensions(jar, model, config)
+    report["dropped_samples"] = dropped_samples(jar, model, config)
     if fridica_root is not None:
         report["rust_replay"] = check_rust(jar, fridica_root)
         report["window_comparison"] = compare_windows(jar, model, config, report["rust_replay"])
@@ -207,7 +208,7 @@ def observation(state):
 
 
 def replay_module(model, config, states, schedule=SCHEDULE):
-    if not schedule or schedule[0] != "Init" or not set(schedule[1:]) <= {"Service", "Restart", "ReenrollA"}:
+    if not schedule or schedule[0] != "Init" or not set(schedule[1:]) <= {"Service", "Restart", "ReenrollA", "Next"}:
         raise ValueError("unknown service action")
     if not isinstance(states, list) or len(states) != len(schedule):
         raise ValueError("incomplete or extra service observations")
@@ -286,6 +287,8 @@ def compare_windows(jar, model, config, captures):
     x = reset[2]
     steady = reset[:3] + [x, x, x]
     drop = reset + [x]
+    if drop != list(TRANSIENT):
+        raise ValueError("dropped-sample control must use the same transient path")
     restarts = SCHEDULE[:3] + ("Restart",) * 3
     report["steady"] = check_window(jar, model, reset_cfg, steady, restarts, 2, "TTTT")
     report["transient"] = check_window(jar, model, reset_cfg, drop, SCHEDULE + ("Restart",), 2, "TFTT")
@@ -314,6 +317,71 @@ def compare_windows(jar, model, config, captures):
 
     # A pending-only observer also misses the drop on the complete Rust trace.
     report["pending_only"] = "continuous" if all("B" in s["pending"] for s in reset[1:4]) else "drop"
+    return report
+
+
+X = {"pending": ["B"], "cursor": "A"}
+Y = {"pending": ["B"], "cursor": "B"}
+F = {"pending": ["A", "B"], "cursor": "A"}
+# The synthetic transient path of compare_windows. Its scored window is X, F, Y, X.
+TRANSIENT = (F, Y, X, F, Y, X)
+
+
+def successors(state, keep_cursor):
+    """The DutyService transition rules for round robin, written without TLC."""
+    observation(state)
+    pending, cursor = state["pending"], state["cursor"]
+    steps = [("Restart", {"pending": pending, "cursor": cursor if keep_cursor else "A"})]
+    if pending:
+        duty = cursor if cursor in pending else pending[0]
+        steps.append(("Service", {"pending": [d for d in pending if d != duty], "cursor": "B" if duty == "A" else "A"}))
+    if "A" not in pending:
+        steps.append(("ReenrollA", {"pending": ["A"] + pending, "cursor": cursor}))
+    return steps
+
+
+def direct_replay(states, keep_cursor):
+    """Match the longest prefix with one action per step. List every action explaining each step."""
+    if not states or states[0] != F:
+        raise ValueError("expected a history from the initial state")
+    actions = []
+    for before, after in zip(states, states[1:]):
+        legal = [action for action, state in successors(before, keep_cursor) if state == after]
+        if not legal:
+            break
+        actions.append(legal)
+    return {"matched": len(actions) + 1, "actions": actions}
+
+
+def dropped_samples(jar, model, config):
+    """Lose samples from the transient window without marking the gap."""
+    reset_cfg = replace_once(config, "KeepCursor = TRUE", "KeepCursor = FALSE")
+    full, one, both = (list(TRANSIENT[:3] + tail) for tail in (TRANSIENT[3:], (Y, X), (X,)))
+    report = {
+        "complete": check_window(jar, model, reset_cfg, full, SCHEDULE + ("Restart",), 2, "TFTT"),
+        "both_missing": check_window(jar, model, reset_cfg, both, SCHEDULE[:3] + ("Restart",), 2, "TT"),
+    }
+    # The replay takes exactly one action of Next between received samples. A
+    # short match rules out every choice of one action per step. The gap is
+    # still legal as two actions, ReenrollA then Serve(A). Without the pending
+    # guard, serving an absent A explains the gap in one action. That control
+    # must accept the same history.
+    unguarded = replace_once(model, "    /\\ d \\in pending\n", "")
+    matched = {}
+    for name, source in (("guarded", model), ("unguarded", unguarded)):
+        matched[name] = verify(run(jar, "DutyService", *replay_module(source, reset_cfg, one, ("Init",) + ("Next",) * 4)), None)["distinct"]
+    # The replay reaches X and cannot go from X to Y in one action.
+    if matched != {"guarded": 3, "unguarded": 5}:
+        raise ValueError(f"unexpected replay with one sample missing: {matched}")
+    report["one_missing"] = {"verdict": window_verdict(one[2:]), "matched": matched["guarded"], "without_pending_guard": matched["unguarded"]}
+    if [report[name]["verdict"] for name in ("complete", "one_missing", "both_missing")] != ["drop", "continuous", "continuous"]:
+        raise ValueError("unexpected direct verdict with unmarked gaps")
+    # Does the same detection need a model checker? Compare the direct rules.
+    for name, states in (("complete", full), ("one_missing", one), ("both_missing", both)):
+        direct = direct_replay(states, keep_cursor=False)
+        if direct["matched"] != report[name]["matched"]:
+            raise ValueError(f"{name}: direct transitions disagree with TLC")
+        report[name].update(samples=len(states), legal=direct["matched"] == len(states), direct_transitions=direct)
     return report
 
 

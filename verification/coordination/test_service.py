@@ -8,8 +8,9 @@ import unittest
 from unittest.mock import patch
 
 from check_service import (
-    HERE, cases, check, check_rust, check_window, compare_windows, extension_fixture,
-    outcome, reset_fairness_cases, starvation, verify_parked, window_verdict,
+    F, HERE, TRANSIENT, X, Y, cases, check, check_rust, check_window, compare_windows, direct_replay,
+    dropped_samples, extension_fixture, outcome, reset_fairness_cases, starvation, successors,
+    verify_parked, window_verdict,
 )
 
 
@@ -255,3 +256,59 @@ class ServiceTraceTest(unittest.TestCase):
         for bad in ([], [state] * 4, [state] * 6, [state] * 4 + [None], [dict(state, cursor="C")] * 5, [dict(state, pending=["A", "A"])] * 5):
             with self.assertRaises(ValueError):
                 replay_module(model, config, bad)
+
+
+class DroppedSampleTest(unittest.TestCase):
+    """The TLC replays run in check_service.py. These cases need no Java."""
+
+    def test_direct_labels_miss_an_unmarked_gap(self):
+        self.assertEqual(TRANSIENT[2:], (X, F, Y, X))
+        self.assertEqual(window_verdict([X, F, Y, X]), "drop")
+        self.assertEqual(window_verdict([X, None, Y, X]), "unknown")
+        self.assertEqual(window_verdict([X, Y, X]), "continuous")
+        self.assertEqual(window_verdict([X, X]), "continuous")
+
+    def test_direct_transitions_reject_one_gap_and_accept_two(self):
+        prefix = list(TRANSIENT[:3])
+        complete = direct_replay(prefix + [F, Y, X], keep_cursor=False)
+        self.assertEqual(complete, {"matched": 6, "actions": [["Service"], ["Restart"], ["ReenrollA"], ["Service"], ["Restart"]]})
+        self.assertEqual(direct_replay(prefix + [Y, X], keep_cursor=False)["matched"], 3)
+        both = direct_replay(prefix + [X], keep_cursor=False)
+        self.assertEqual((both["matched"], both["actions"][-1]), (4, ["Restart"]))
+        # The durable policy already rejects the cursor reset from Y to X.
+        self.assertEqual(direct_replay(list(TRANSIENT), keep_cursor=True)["matched"], 2)
+        for bad in ([], [X, F]):
+            with self.assertRaises(ValueError):
+                direct_replay(bad, keep_cursor=False)
+
+    def test_direct_transitions_reproduce_the_tlc_exploration_counts(self):
+        # TLC counts the initial state and every successor, including repeats.
+        for keep_cursor, counts in ((True, (16, 7)), (False, (19, 8))):
+            seen, queue, generated = [F], [F], 1
+            while queue:
+                for _, state in successors(queue.pop(), keep_cursor):
+                    generated += 1
+                    if state not in seen:
+                        seen.append(state)
+                        queue.append(state)
+            self.assertEqual((generated, len(seen)), counts)
+
+    @patch("check_service.run")
+    @patch("check_service.verify")
+    def test_replay_leaves_the_action_open_and_fails_closed(self, verify, run):
+        model = (HERE / "DutyService.tla").read_text()
+        config = (HERE / "DutyService.cfg").read_text()
+        verify.side_effect = [{"distinct": n} for n in (6, 4, 3, 5)]
+        report = dropped_samples("jar", model, config)
+        self.assertEqual({k: (v["verdict"], v["legal"]) for k, v in report.items()},
+                         {"complete": ("drop", True), "one_missing": ("continuous", False), "both_missing": ("continuous", True)})
+        guarded, unguarded = (call.args[2] for call in run.call_args_list[2:])
+        self.assertIn("pc = 3 /\\ Next", guarded)
+        self.assertEqual(unguarded, guarded.replace("    /\\ d \\in pending\n", ""))
+        for call in run.call_args_list:
+            self.assertIn("KeepCursor = FALSE", call.args[3])
+        # Replays that accept the gap, stop early or ignore the guard must fail.
+        for counts in ((5, 4, 3, 5), (6, 3, 3, 5), (6, 4, 5, 5), (6, 4, 2, 5), (6, 4, 3, 3)):
+            verify.side_effect = [{"distinct": n} for n in counts]
+            with self.assertRaises(ValueError):
+                dropped_samples("jar", model, config)

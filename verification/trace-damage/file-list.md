@@ -4,7 +4,7 @@ Every study file except this inventory (avoids a recursive hash).
 
 | Path | Bytes | SHA-256 |
 |---|---:|---|
-| README.md | 27126 | 060b3df816bd463a6a17b2b71a0bdc1bb9b5bc5c4e85779ed1f40ba57b52776f |
+| README.md | 27609 | fb412a93325bbca0065fa580f82de7dc390e52b8fb5b477ba21046a10d805aab |
 | archive-original.sha256 | 1032011 | 6790fb419d242fd4aa5f36e962211d39ae54fa8540d105d2e64a7f948eb239d5 |
 | archive.sha256 | 1032671 | 9e786b6b53bb4ba1c3b8cb719481cefb32687311f5313a69e1e80d8f00b8794a |
 | coordination/WatchWake.tla | 2969 | 605bd3dbc75d0d9bc8d0ea2a74b68ee54888e83a70997f6a580b6059c7dfe1b4 |
@@ -40,7 +40,7 @@ Every study file except this inventory (avoids a recursive hash).
 | scripts/run_pair_c_d3.sh | 4071 | 58c0cdb9f72045b57d84e89ed39b73445ccad409fc584b47783ff878c945546b |
 | scripts/run_race_d3.sh | 3124 | d7dc70affffed71da49c30ad631925889b86aa69020780b20d18e0d4a170d2d7 |
 | scripts/run_rust_d3.sh | 2752 | e04d2ec84f689b15a8fdfc9bf211f77a64baaf58f1a1d345f37f623526f503cf |
-| scripts/sample.py | 1883 | 8c6bc791f366d8e55050163d6178908e6380c35198ed3a121ab8572e71117401 |
+| scripts/sample.py | 1886 | 2b9dca7d386f5bd8919dd6a497e452b120817ab712065030ee29c8a8d8c05e42 |
 | tla/WatchClaims.tla | 2890 | 1c821c90a40f3b85ff2526de6ca4cd5f802362954bf3ce9b4479ddb203b92b1a |
 | tla/ablate.py | 4486 | 92bfd01dddd912ca6f1b739788bbad782f67c9e79a343f13b5aa8bc8be35f0cb |
 | tla/ablate_summary.py | 4497 | 13cc0b9e4f064d31448df2b53f5df5f1475f0c2ea90e15759ec9cdb2014eb550 |

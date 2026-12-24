@@ -213,8 +213,8 @@ columns add independent restrictions on interruptions or commits.
 
 | Effective cursor resets | No extra premise | Finitely many interruptions | Strongly fair commit |
 | --- | --- | --- | --- |
-| None | B can starve | B served | B served |
-| Finitely many | B can starve | B served | B served |
+| None | B can starve | B served once | B served once |
+| Finitely many | B can starve | B served once | B served once |
 | Unrestricted | B can starve | B can starve | B can starve |
 
 With zero resets, repeat start, interrupt, recover. Commit is enabled
@@ -240,9 +240,9 @@ completed service across attempts. An interrupted attempt can still be lost.
 
 | Effective cursor resets | Weak fairness alone | Finitely many interruptions | Strongly fair commit |
 | --- | --- | --- | --- |
-| None | Can stop committing | Keeps committing | Keeps committing |
-| Finitely many | Can stop committing | Keeps committing | Keeps committing |
-| Unrestricted | Can stop committing | Keeps committing | Keeps committing |
+| None | Commits can stop while work recurs | Commits recur while work recurs | Commits recur while work recurs |
+| Finitely many | Commits can stop while work recurs | Commits recur while work recurs | Commits recur while work recurs |
+| Unrestricted | Commits can stop while work recurs | Commits recur while work recurs | Commits recur while work recurs |
 
 All three negative witnesses repeat start, interrupt, recover. The final
 two cells of the last row distinguish the properties. The loop that commits

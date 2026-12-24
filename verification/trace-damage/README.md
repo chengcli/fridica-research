@@ -376,9 +376,15 @@ relative path, byte size and SHA-256; it excludes itself to avoid a recursive ha
 
 The 16 scripts below were lint-edited after the recorded runs. Their old hashes
 refer to `ae767e865a10e361f700793396ed06ae0a6990db`; their new hashes describe
-this version. Changes are limited to import splitting/removal, narrow E402
+the scripts at `8201e36da3c36a489dbfae00f780a75f8044aa37`. Changes are limited to import splitting/removal, narrow E402
 annotations after path setup, ambiguous-variable renaming and assigned lambdas
 converted to functions.
+
+A later compatibility fix split four assignments in `scripts/sample.py`
+onto separate lines. Ruff 0.16.9 rejected the assignment to `match` after a
+semicolon. Python 3.12 parsed both versions identically. Running the sample
+command before and after the split gave the same verdicts, state counts
+and return codes for all 22 cases. See `file-list.md` for current hashes.
 
 The 14 scripts marked "data rerun" were rerun before and after editing; generated
 data and standard output were byte-identical. The regeneration command also

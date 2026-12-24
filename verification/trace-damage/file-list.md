@@ -4,7 +4,7 @@ Every study file except this inventory (avoids a recursive hash).
 
 | Path | Bytes | SHA-256 |
 |---|---:|---|
-| README.md | 27542 | 0712d95b51f7d296202327bb279987c6bd7b5e6401e91f96be603971a62527f5 |
+| README.md | 27609 | fb412a93325bbca0065fa580f82de7dc390e52b8fb5b477ba21046a10d805aab |
 | archive-original.sha256 | 1032011 | 6790fb419d242fd4aa5f36e962211d39ae54fa8540d105d2e64a7f948eb239d5 |
 | archive.sha256 | 1032671 | 9e786b6b53bb4ba1c3b8cb719481cefb32687311f5313a69e1e80d8f00b8794a |
 | coordination/WatchWake.tla | 2969 | 605bd3dbc75d0d9bc8d0ea2a74b68ee54888e83a70997f6a580b6059c7dfe1b4 |

@@ -138,7 +138,7 @@ baseline `rq1/ablation.json`; `distinct_cases.py` also reads committed base spec
 | case_accounting.py | Named summary JSON and optional CSV | Run; checkout unchanged |
 | distinct_cases.py | Selected directory: distinct-cases.json and case-to-group.csv | Run; checkout unchanged |
 | controls_summary.py | stdout and the named --json file | Run; checkout unchanged |
-| sample.py | Selected damage-output: sample work directories, logs/state files, sample-results.json | Code read only; no TLC rerun |
+| sample.py | Selected damage-output: sample work directories, logs/state files, sample-results.json | All 22 TLC cases rerun before and after splitting the assignments. Only elapsed times differed. |
 | board_open.py | Selected fresh directory: specs/configs/logs, results.json and temporary work directories (removed) | Code read only; no TLC rerun |
 
 Without `-B`, imports may create `tla/__pycache__` beside the scripts; a default
